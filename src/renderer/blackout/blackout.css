@@ -1,0 +1,152 @@
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '../common/tokens.css';
+
+/* The rest-break screen. Near black, but plainly alive: a slow breathing ring, drifting light,
+   a calm countdown. Nothing here changes faster than about once a second, so nothing flashes. */
+:root {
+  --fade-in: 1600ms;
+  --fade-out: 1000ms;
+  --paper: #f4ede6;
+  --paper-2: rgba(244, 237, 230, 0.62);
+  --paper-3: rgba(244, 237, 230, 0.38);
+  --u: min(1vw, 1.7778vh);          /* 1/100 of a 16:9 box that fits the display */
+}
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent !important; }
+body {
+  font-family: var(--font-text); color: var(--paper); cursor: default; user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#veil {
+  position: absolute; inset: 0; opacity: 0;
+  background:
+    radial-gradient(120% 90% at 50% 42%, rgba(15, 17, 28, 0.988) 0%, rgba(7, 8, 14, 0.993) 46%, rgba(2, 2, 5, 0.997) 100%);
+  transition: opacity var(--fade-in) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Slow light, far away. Only transforms move, on blurred layers the compositor already holds. */
+#aurora { position: absolute; inset: -12%; opacity: 0; transition: opacity 2600ms ease 500ms; pointer-events: none; }
+#aurora i {
+  position: absolute; display: block; border-radius: 50%; filter: blur(calc(var(--u) * 7)); will-change: transform;
+  mix-blend-mode: screen;
+}
+#aurora .a1 { left: 4%; top: 30%; width: 54%; height: 52%; background: radial-gradient(closest-side, rgba(255, 170, 120, 0.2), rgba(255, 170, 120, 0)); animation: drift1 47s ease-in-out infinite alternate; }
+#aurora .a2 { left: 44%; top: 6%; width: 56%; height: 58%; background: radial-gradient(closest-side, rgba(120, 160, 255, 0.17), rgba(120, 160, 255, 0)); animation: drift2 61s ease-in-out infinite alternate; }
+#aurora .a3 { left: 28%; top: 46%; width: 50%; height: 50%; background: radial-gradient(closest-side, rgba(150, 225, 200, 0.11), rgba(150, 225, 200, 0)); animation: drift3 73s ease-in-out infinite alternate; }
+@keyframes drift1 { from { transform: translate3d(-4%, 3%, 0) scale(1); } to { transform: translate3d(9%, -6%, 0) scale(1.12); } }
+@keyframes drift2 { from { transform: translate3d(5%, -3%, 0) scale(1.06); } to { transform: translate3d(-10%, 7%, 0) scale(0.94); } }
+@keyframes drift3 { from { transform: translate3d(-6%, -2%, 0) scale(0.96); } to { transform: translate3d(8%, 5%, 0) scale(1.1); } }
+
+#motes { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2400ms ease 700ms; pointer-events: none; }
+
+/* ---- the column: kicker, title, ring, tip ---- */
+#content {
+  position: absolute; left: 0; right: 0; top: 0; height: 77%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; opacity: 0; transform: translateY(calc(var(--u) * 0.8));
+  transition: opacity 1500ms ease 600ms, transform 1900ms var(--ease-out) 600ms;
+}
+#kicker {
+  margin: 0 0 calc(var(--u) * 0.7); display: inline-flex; align-items: center; gap: 0.55em;
+  font-size: max(11px, calc(var(--u) * 0.74)); font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--paper-3);
+}
+#kicker-icon { display: inline-flex; color: rgba(255, 205, 170, 0.75); }
+#kicker-icon svg { width: 1.45em; height: 1.45em; }
+#title {
+  margin: 0 0 calc(var(--u) * 2.3); font-family: var(--font-display);
+  font-size: max(22px, calc(var(--u) * 2.15)); font-weight: 500; letter-spacing: -0.012em; line-height: 1.1;
+  color: var(--paper);
+}
+
+#ring { position: relative; width: max(190px, calc(var(--u) * 17)); aspect-ratio: 1; }
+#ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#ring .track { fill: none; stroke: rgba(244, 237, 230, 0.085); stroke-width: 1.6; }
+#ring .arc {
+  fill: none; stroke: url(#arc); stroke-width: 3.2; stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(255, 196, 160, 0.5));
+}
+/* the breath: about seven a minute, in for four seconds and out for five */
+#ring .halo {
+  position: absolute; inset: -34%; border-radius: 50%; will-change: transform, opacity;
+  background: radial-gradient(closest-side, rgba(255, 196, 160, 0) 52%, rgba(255, 190, 150, 0.2) 61%, rgba(190, 180, 255, 0.085) 74%, rgba(160, 190, 255, 0) 100%);
+  animation: breathe 9s cubic-bezier(0.45, 0, 0.45, 1) infinite;
+}
+#ring svg { animation: breathe-ring 9s cubic-bezier(0.45, 0, 0.45, 1) infinite; will-change: transform; }
+@keyframes breathe { 0%, 100% { transform: scale(0.94); opacity: 0.55; } 44% { transform: scale(1.06); opacity: 1; } }
+@keyframes breathe-ring { 0%, 100% { transform: scale(0.985); } 44% { transform: scale(1.02); } }
+
+#count {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#num {
+  font-family: var(--font-display); font-weight: 300; font-variant-numeric: tabular-nums;
+  font-size: max(60px, calc(var(--u) * 6.1)); line-height: 0.95; letter-spacing: -0.035em; color: var(--paper);
+  transition: opacity 500ms ease;
+}
+#num.soft { opacity: 0.72; }
+#unit {
+  margin-top: calc(var(--u) * 0.45); font-size: max(11px, calc(var(--u) * 0.72)); letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--paper-3);
+}
+#tip {
+  margin: calc(var(--u) * 2.4) 0 0; max-width: 34em; padding: 0 1.5em; min-height: 1.4em;
+  font-size: max(14px, calc(var(--u) * 0.98)); line-height: 1.45; color: var(--paper-2);
+}
+
+/* ---- the character, resting in a small pool of light ---- */
+#buddy {
+  position: absolute; left: 50%; bottom: 0; width: max(260px, calc(var(--u) * 23)); aspect-ratio: 46 / 29;
+  transform: translateX(-50%); opacity: 0; transition: opacity 2200ms ease 900ms; pointer-events: none;
+}
+#buddy canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1400ms ease; }
+#buddy.ready canvas { opacity: 0.93; }
+#pool {
+  position: absolute; left: 6%; right: 6%; bottom: 3%; height: 46%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 176, 0.17), rgba(255, 200, 160, 0.06) 55%, rgba(255, 200, 160, 0) 100%);
+  opacity: 0; transition: opacity 1800ms ease;
+}
+#buddy.ready #pool { opacity: 1; }
+
+/* ---- skip ---- */
+#skip {
+  position: absolute; right: calc(var(--u) * 2.2); bottom: calc(var(--u) * 2.2);
+  display: inline-flex; align-items: center; gap: 0.7em;
+  padding: 0.72em 0.8em 0.72em 1.25em; border-radius: 999px; cursor: pointer;
+  font: 600 max(13px, calc(var(--u) * 0.82)) var(--font-text); letter-spacing: 0.02em; color: rgba(244, 237, 230, 0.82);
+  background: rgba(255, 255, 255, 0.055); border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  opacity: 0; transition: opacity 1200ms ease 1100ms, background 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+#skip:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.24); color: #fff; }
+#skip:active { background: rgba(255, 255, 255, 0.16); }
+#skip kbd {
+  font: 600 0.82em var(--font-text); letter-spacing: 0.04em; padding: 0.28em 0.62em; border-radius: 6px;
+  color: rgba(244, 237, 230, 0.7); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ---- states ---- */
+body.is-on #veil { opacity: 1; }
+body.is-on #aurora, body.is-on #motes, body.is-on #buddy { opacity: 1; }
+body.is-on #content { opacity: 1; transform: none; }
+body.is-on #skip { opacity: 1; }
+
+body.is-off #veil, body.is-off #aurora, body.is-off #motes, body.is-off #content, body.is-off #buddy, body.is-off #skip {
+  opacity: 0; transition: opacity var(--fade-out) cubic-bezier(0.4, 0, 0.6, 1) 0ms;
+}
+body.is-off #skip { pointer-events: none; }
+
+/* other displays: dim, with a faint ring so the screen is plainly still on */
+body.secondary #kicker, body.secondary #title, body.secondary #tip, body.secondary #buddy, body.secondary #skip, body.secondary #count { display: none; }
+body.secondary #content { height: 100%; }
+body.secondary #ring { width: max(120px, calc(var(--u) * 9)); opacity: 0.5; }
+body.secondary #aurora { display: none; }
+
+/* reduced motion: nothing drifts or breathes; the fades stay, shorter, so the screen never snaps */
+body.calm #aurora i, body.calm #ring .halo, body.calm #ring svg { animation: none; }
+body.calm #ring .halo { transform: none; opacity: 0.8; }
+body.calm #content { transform: none; transition: opacity 600ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  body:not(.motion) #aurora i, body:not(.motion) #ring .halo, body:not(.motion) #ring svg { animation: none; }
+}

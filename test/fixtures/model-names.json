@@ -1,0 +1,2436 @@
+{
+ "Mage.glb": {
+  "format": "glb",
+  "bones": [
+   "handslot.l",
+   "hand.l",
+   "wrist.l",
+   "lowerarm.l",
+   "upperarm.l",
+   "handslot.r",
+   "hand.r",
+   "wrist.r",
+   "lowerarm.r",
+   "upperarm.r",
+   "head",
+   "chest",
+   "spine",
+   "toes.l",
+   "foot.l",
+   "lowerleg.l",
+   "upperleg.l",
+   "toes.r",
+   "foot.r",
+   "lowerleg.r",
+   "upperleg.r",
+   "hips",
+   "kneeIK.l",
+   "heelIK.l",
+   "IK-foot.l",
+   "control-foot-roll.l",
+   "IK-toe.l",
+   "control-heel-roll.l",
+   "control-toe-roll.l",
+   "kneeIK.r",
+   "heelIK.r",
+   "IK-foot.r",
+   "control-foot-roll.r",
+   "IK-toe.r",
+   "control-heel-roll.r",
+   "control-toe-roll.r",
+   "elbowIK.l",
+   "handIK.l",
+   "elbowIK.r",
+   "handIK.r",
+   "root"
+  ],
+  "nodes": [
+   "Spellbook",
+   "Spellbook_open",
+   "handslot.l",
+   "hand.l",
+   "wrist.l",
+   "lowerarm.l",
+   "upperarm.l",
+   "1H_Wand",
+   "2H_Staff",
+   "handslot.r",
+   "hand.r",
+   "wrist.r",
+   "lowerarm.r",
+   "upperarm.r",
+   "Mage_Hat",
+   "head",
+   "Mage_Cape",
+   "chest",
+   "spine",
+   "toes.l",
+   "foot.l",
+   "lowerleg.l",
+   "upperleg.l",
+   "toes.r",
+   "foot.r",
+   "lowerleg.r",
+   "upperleg.r",
+   "hips",
+   "kneeIK.l",
+   "heelIK.l",
+   "IK-foot.l",
+   "control-foot-roll.l",
+   "IK-toe.l",
+   "control-heel-roll.l",
+   "control-toe-roll.l",
+   "kneeIK.r",
+   "heelIK.r",
+   "IK-foot.r",
+   "control-foot-roll.r",
+   "IK-toe.r",
+   "control-heel-roll.r",
+   "control-toe-roll.r",
+   "elbowIK.l",
+   "handIK.l",
+   "elbowIK.r",
+   "handIK.r",
+   "root",
+   "Mage_ArmLeft",
+   "Mage_ArmRight",
+   "Mage_Body",
+   "Mage_Head",
+   "Mage_LegLeft",
+   "Mage_LegRight",
+   "Rig"
+  ],
+  "morphs": [],
+  "clips": [
+   {
+    "name": "1H_Melee_Attack_Chop",
+    "duration": 1.067
+   },
+   {
+    "name": "1H_Melee_Attack_Slice_Diagonal",
+    "duration": 1
+   },
+   {
+    "name": "1H_Melee_Attack_Slice_Horizontal",
+    "duration": 1.067
+   },
+   {
+    "name": "1H_Melee_Attack_Stab",
+    "duration": 1.6
+   },
+   {
+    "name": "1H_Ranged_Aiming",
+    "duration": 1.067
+   },
+   {
+    "name": "1H_Ranged_Reload",
+    "duration": 1.167
+   },
+   {
+    "name": "1H_Ranged_Shoot",
+    "duration": 1.067
+   },
+   {
+    "name": "1H_Ranged_Shooting",
+    "duration": 1.6
+   },
+   {
+    "name": "2H_Melee_Attack_Chop",
+    "duration": 1.633
+   },
+   {
+    "name": "2H_Melee_Attack_Slice",
+    "duration": 1.1
+   },
+   {
+    "name": "2H_Melee_Attack_Spin",
+    "duration": 2.4
+   },
+   {
+    "name": "2H_Melee_Attack_Spinning",
+    "duration": 0.667
+   },
+   {
+    "name": "2H_Melee_Attack_Stab",
+    "duration": 1.6
+   },
+   {
+    "name": "2H_Melee_Idle",
+    "duration": 1.067
+   },
+   {
+    "name": "2H_Ranged_Aiming",
+    "duration": 1.6
+   },
+   {
+    "name": "2H_Ranged_Reload",
+    "duration": 1.6
+   },
+   {
+    "name": "2H_Ranged_Shoot",
+    "duration": 1.067
+   },
+   {
+    "name": "2H_Ranged_Shooting",
+    "duration": 1.067
+   },
+   {
+    "name": "Block",
+    "duration": 1.067
+   },
+   {
+    "name": "Block_Attack",
+    "duration": 1.067
+   },
+   {
+    "name": "Block_Hit",
+    "duration": 1.067
+   },
+   {
+    "name": "Blocking",
+    "duration": 1.067
+   },
+   {
+    "name": "Cheer",
+    "duration": 1.667
+   },
+   {
+    "name": "Death_A",
+    "duration": 0.8
+   },
+   {
+    "name": "Death_A_Pose",
+    "duration": 0
+   },
+   {
+    "name": "Death_B",
+    "duration": 2.633
+   },
+   {
+    "name": "Death_B_Pose",
+    "duration": 0
+   },
+   {
+    "name": "Dodge_Backward",
+    "duration": 0.4
+   },
+   {
+    "name": "Dodge_Forward",
+    "duration": 0.4
+   },
+   {
+    "name": "Dodge_Left",
+    "duration": 0.4
+   },
+   {
+    "name": "Dodge_Right",
+    "duration": 0.4
+   },
+   {
+    "name": "Dualwield_Melee_Attack_Chop",
+    "duration": 1.267
+   },
+   {
+    "name": "Dualwield_Melee_Attack_Slice",
+    "duration": 1.167
+   },
+   {
+    "name": "Dualwield_Melee_Attack_Stab",
+    "duration": 1.6
+   },
+   {
+    "name": "Hit_A",
+    "duration": 0.667
+   },
+   {
+    "name": "Hit_B",
+    "duration": 0.867
+   },
+   {
+    "name": "Idle",
+    "duration": 1.067
+   },
+   {
+    "name": "Interact",
+    "duration": 1.3
+   },
+   {
+    "name": "Jump_Full_Long",
+    "duration": 2.333
+   },
+   {
+    "name": "Jump_Full_Short",
+    "duration": 1.167
+   },
+   {
+    "name": "Jump_Idle",
+    "duration": 1.067
+   },
+   {
+    "name": "Jump_Land",
+    "duration": 0.667
+   },
+   {
+    "name": "Jump_Start",
+    "duration": 0.6
+   },
+   {
+    "name": "Lie_Down",
+    "duration": 3
+   },
+   {
+    "name": "Lie_Idle",
+    "duration": 2.667
+   },
+   {
+    "name": "Lie_Pose",
+    "duration": 0
+   },
+   {
+    "name": "Lie_StandUp",
+    "duration": 2.333
+   },
+   {
+    "name": "PickUp",
+    "duration": 1.3
+   },
+   {
+    "name": "Running_A",
+    "duration": 0.8
+   },
+   {
+    "name": "Running_B",
+    "duration": 1.067
+   },
+   {
+    "name": "Running_Strafe_Left",
+    "duration": 0.8
+   },
+   {
+    "name": "Running_Strafe_Right",
+    "duration": 0.8
+   },
+   {
+    "name": "Sit_Chair_Down",
+    "duration": 0.8
+   },
+   {
+    "name": "Sit_Chair_Idle",
+    "duration": 3.6
+   },
+   {
+    "name": "Sit_Chair_Pose",
+    "duration": 0
+   },
+   {
+    "name": "Sit_Chair_StandUp",
+    "duration": 0.8
+   },
+   {
+    "name": "Sit_Floor_Down",
+    "duration": 1
+   },
+   {
+    "name": "Sit_Floor_Idle",
+    "duration": 4
+   },
+   {
+    "name": "Sit_Floor_Pose",
+    "duration": 0
+   },
+   {
+    "name": "Sit_Floor_StandUp",
+    "duration": 1.133
+   },
+   {
+    "name": "Spellcast_Long",
+    "duration": 2.533
+   },
+   {
+    "name": "Spellcast_Raise",
+    "duration": 2.1
+   },
+   {
+    "name": "Spellcast_Shoot",
+    "duration": 0.933
+   },
+   {
+    "name": "Spellcasting",
+    "duration": 0.667
+   },
+   {
+    "name": "T-Pose",
+    "duration": 0
+   },
+   {
+    "name": "Throw",
+    "duration": 1.367
+   },
+   {
+    "name": "Unarmed_Idle",
+    "duration": 1.067
+   },
+   {
+    "name": "Unarmed_Melee_Attack_Kick",
+    "duration": 0.933
+   },
+   {
+    "name": "Unarmed_Melee_Attack_Punch_A",
+    "duration": 1.467
+   },
+   {
+    "name": "Unarmed_Melee_Attack_Punch_B",
+    "duration": 1.667
+   },
+   {
+    "name": "Unarmed_Pose",
+    "duration": 0
+   },
+   {
+    "name": "Use_Item",
+    "duration": 1.6
+   },
+   {
+    "name": "Walking_A",
+    "duration": 1.067
+   },
+   {
+    "name": "Walking_B",
+    "duration": 1.067
+   },
+   {
+    "name": "Walking_Backwards",
+    "duration": 1.067
+   },
+   {
+    "name": "Walking_C",
+    "duration": 1.6
+   }
+  ],
+  "vrmExpressions": []
+ },
+ "RobotExpressive.glb": {
+  "format": "glb",
+  "bones": [
+   "Bone",
+   "Foot.L",
+   "Body",
+   "Hips",
+   "Abdomen",
+   "Torso",
+   "Neck",
+   "Head",
+   "Shoulder.L",
+   "UpperArm.L",
+   "LowerArm.L",
+   "Palm2.L",
+   "Middle1.L",
+   "Middle2.L",
+   "Thumb.L",
+   "Thumb2.L",
+   "Palm1.L",
+   "Index.L",
+   "Index2.L",
+   "Palm3.L",
+   "Ring1.L",
+   "Ring2.L",
+   "Shoulder.R",
+   "UpperArm.R",
+   "LowerArm.R",
+   "Palm2.R",
+   "Middle1.R",
+   "Middle2.R",
+   "Thumb.R",
+   "Thumb2.R",
+   "Palm1.R",
+   "Index.R",
+   "Index2.R",
+   "Palm3.R",
+   "Ring1.R",
+   "Ring2.R",
+   "UpperLeg.L",
+   "LowerLeg.L",
+   "UpperLeg.R",
+   "LowerLeg.R",
+   "PoleTarget.L",
+   "Foot.R",
+   "PoleTarget.R"
+  ],
+  "nodes": [
+   "RootNode",
+   "RobotArmature",
+   "Bone",
+   "Foot.L",
+   "Foot.L",
+   "Foot.L_end",
+   "Body",
+   "Torso",
+   "Hips",
+   "Abdomen",
+   "Torso",
+   "Neck",
+   "Head",
+   "Head",
+   "Head_end",
+   "Shoulder.L",
+   "Shoulder.L",
+   "UpperArm.L",
+   "Arm.L",
+   "LowerArm.L",
+   "Palm2.L",
+   "Middle1.L",
+   "Middle2.L",
+   "Middle2.L_end",
+   "Thumb.L",
+   "Thumb2.L",
+   "Thumb2.L_end",
+   "Palm1.L",
+   "Index.L",
+   "Index2.L",
+   "Index2.L_end",
+   "Palm3.L",
+   "Ring1.L",
+   "Ring2.L",
+   "Ring2.L_end",
+   "Shoulder.R",
+   "Shoulder.R",
+   "UpperArm.R",
+   "Arm.R",
+   "LowerArm.R",
+   "Palm2.R",
+   "Middle1.R",
+   "Middle2.R",
+   "Middle2.R_end",
+   "Thumb.R",
+   "Thumb2.R",
+   "Thumb2.R_end",
+   "Palm1.R",
+   "Index.R",
+   "Index2.R",
+   "Index2.R_end",
+   "Palm3.R",
+   "Ring1.R",
+   "Ring2.R",
+   "Ring2.R_end",
+   "UpperLeg.L",
+   "Leg.L",
+   "LowerLeg.L",
+   "LowerLeg.L",
+   "LowerLeg.L_end",
+   "UpperLeg.R",
+   "Leg.R",
+   "LowerLeg.R",
+   "LowerLeg.R",
+   "LowerLeg.R_end",
+   "PoleTarget.L",
+   "PoleTarget.L_end",
+   "Foot.R",
+   "Foot.R",
+   "Foot.R_end",
+   "PoleTarget.R",
+   "PoleTarget.R_end",
+   "Hand.R",
+   "Hand.L"
+  ],
+  "morphs": [
+   "Angry",
+   "Surprised",
+   "Sad"
+  ],
+  "clips": [
+   {
+    "name": "Dance",
+    "duration": 3.333
+   },
+   {
+    "name": "Death",
+    "duration": 0.958
+   },
+   {
+    "name": "Idle",
+    "duration": 3.333
+   },
+   {
+    "name": "Jump",
+    "duration": 0.708
+   },
+   {
+    "name": "No",
+    "duration": 1.667
+   },
+   {
+    "name": "Punch",
+    "duration": 0.833
+   },
+   {
+    "name": "Running",
+    "duration": 0.958
+   },
+   {
+    "name": "Sitting",
+    "duration": 0.417
+   },
+   {
+    "name": "Standing",
+    "duration": 0.417
+   },
+   {
+    "name": "ThumbsUp",
+    "duration": 1.583
+   },
+   {
+    "name": "Walking",
+    "duration": 0.958
+   },
+   {
+    "name": "WalkJump",
+    "duration": 0.833
+   },
+   {
+    "name": "Wave",
+    "duration": 1.833
+   },
+   {
+    "name": "Yes",
+    "duration": 1.667
+   }
+  ],
+  "vrmExpressions": []
+ },
+ "Fox.glb": {
+  "format": "glb",
+  "bones": [
+   "_rootJoint",
+   "b_Root_00",
+   "b_Hip_01",
+   "b_Spine01_02",
+   "b_Spine02_03",
+   "b_Neck_04",
+   "b_Head_05",
+   "b_RightUpperArm_06",
+   "b_RightForeArm_07",
+   "b_RightHand_08",
+   "b_LeftUpperArm_09",
+   "b_LeftForeArm_010",
+   "b_LeftHand_011",
+   "b_Tail01_012",
+   "b_Tail02_013",
+   "b_Tail03_014",
+   "b_LeftLeg01_015",
+   "b_LeftLeg02_016",
+   "b_LeftFoot01_017",
+   "b_LeftFoot02_018",
+   "b_RightLeg01_019",
+   "b_RightLeg02_020",
+   "b_RightFoot01_021",
+   "b_RightFoot02_022"
+  ],
+  "nodes": [
+   "root",
+   "fox",
+   "_rootJoint",
+   "b_Root_00",
+   "b_Hip_01",
+   "b_Spine01_02",
+   "b_Spine02_03",
+   "b_Neck_04",
+   "b_Head_05",
+   "b_RightUpperArm_06",
+   "b_RightForeArm_07",
+   "b_RightHand_08",
+   "b_LeftUpperArm_09",
+   "b_LeftForeArm_010",
+   "b_LeftHand_011",
+   "b_Tail01_012",
+   "b_Tail02_013",
+   "b_Tail03_014",
+   "b_LeftLeg01_015",
+   "b_LeftLeg02_016",
+   "b_LeftFoot01_017",
+   "b_LeftFoot02_018",
+   "b_RightLeg01_019",
+   "b_RightLeg02_020",
+   "b_RightFoot01_021",
+   "b_RightFoot02_022"
+  ],
+  "morphs": [],
+  "clips": [
+   {
+    "name": "Survey",
+    "duration": 3.417
+   },
+   {
+    "name": "Walk",
+    "duration": 0.708
+   },
+   {
+    "name": "Run",
+    "duration": 1.158
+   }
+  ],
+  "vrmExpressions": []
+ },
+ "Avocado.glb": {
+  "format": "glb",
+  "bones": [],
+  "nodes": [
+   "Avocado"
+  ],
+  "morphs": [],
+  "clips": [],
+  "vrmExpressions": []
+ },
+ "Sendagaya_Shino.vrm": {
+  "format": "vrm0",
+  "bones": [
+   "Root",
+   "J_Bip_C_Hips",
+   "J_Bip_C_Spine",
+   "J_Bip_C_Chest",
+   "J_Bip_C_UpperChest",
+   "J_Sec_L_Bust1",
+   "J_Sec_L_Bust2",
+   "J_Sec_R_Bust1",
+   "J_Sec_R_Bust2",
+   "J_Bip_C_Neck",
+   "J_Bip_C_Head",
+   "J_Adj_L_FaceEyeSet",
+   "J_Adj_L_FaceEye",
+   "J_Adj_R_FaceEyeSet",
+   "J_Adj_R_FaceEye",
+   "HairJoint-1906a1ce-1b58-4a73-8500-32a1e759a35c",
+   "HairJoint-f0b7c795-5106-4fab-beb9-c0f895e88a89",
+   "HairJoint-b46fdffa-a53f-4076-83e4-7a50dcb8234f",
+   "HairJoint-38cdccb9-4500-49c5-8a0d-def1e7c03f3a",
+   "HairJoint-0d9961ed-f925-45ac-b491-6815dbb9da79",
+   "HairJoint-4b19ab6e-33be-4ff7-9048-3e528cf52d76",
+   "HairJoint-93451e85-eaf6-49cf-bea7-11e9b1b1d0bc",
+   "HairJoint-b6d75a88-8b98-4f07-9970-2e20ae497072",
+   "HairJoint-ea9b0d11-3499-419f-b9ed-4e7c4f789a18",
+   "HairJoint-f11d0e77-af7d-4089-92fd-77f6fc09ef15",
+   "HairJoint-40bf39dd-d75d-44d7-a3f8-400ac041517f",
+   "HairJoint-1c4c06f4-799d-407a-a632-c5135e23387f",
+   "HairJoint-ebd652d7-9c7a-4991-a7b5-1541d3b62fa9",
+   "HairJoint-15cbe406-4099-45b5-856c-8c5abbdadeef",
+   "HairJoint-aabbd2b4-0b1a-449e-a67c-282631e03201",
+   "HairJoint-0ce90ef2-aa02-4999-a9bb-d879a378bb21",
+   "HairJoint-60421b4c-bee2-4d6b-8ff9-a2cc1da1bea4",
+   "HairJoint-1b387e37-081e-4fbe-8dd9-7d85bb0ad3ed",
+   "HairJoint-54c37321-c7aa-433d-928c-7444e829c2b9",
+   "HairJoint-028f7d9a-b8a4-4d92-b7c6-bcf3a0f01695",
+   "HairJoint-84ada00a-a986-4cea-87cf-9c0f68b18a7b",
+   "HairJoint-331be3ba-f4ac-4b44-ba0f-fbabc5e08355",
+   "HairJoint-ec053d53-1f0e-461d-92d1-b15ce5b0440b",
+   "HairJoint-31d1f4de-c7b3-470d-80bc-d01bf2b2f3cc",
+   "HairJoint-0c658cdc-553a-4463-943c-6e29211baf25",
+   "HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860",
+   "HairJoint-d08f744f-718c-4a2d-9d01-9d4703e10bb3",
+   "HairJoint-ca96780f-32c3-421c-9f5e-5da67a97a66d",
+   "HairJoint-50f8bae7-fb88-4a40-ba0c-6b9ac256457f",
+   "HairJoint-adec11db-72d9-4ee5-9d13-21501122b31d",
+   "HairJoint-fb2f6c7c-94cf-4cf3-832b-257007f99c70",
+   "HairJoint-986849f0-0394-4f7d-a20e-f45e992ce63d",
+   "HairJoint-d89208f3-3830-47fb-bc1c-a064cec35a18",
+   "HairJoint-1f501bdd-986c-41f2-9e3d-be318408450e",
+   "HairJoint-322d03dd-2ad4-45ef-bef1-2172c7b4af0d",
+   "HairJoint-d7d24428-65d9-40d8-a3be-86d09e87d633",
+   "HairJoint-bfc0a0dc-2de6-40f8-ad96-79615fa1817d",
+   "HairJoint-9e951200-9c36-4f68-81d7-872a722c40bb",
+   "HairJoint-5e784232-233f-4061-8194-8f591be00b81",
+   "HairJoint-51d33840-0f98-4d36-a192-5faae8750315",
+   "HairJoint-74713f61-9349-436f-a5f9-431329c8448c",
+   "HairJoint-32ea4f94-ae34-4479-ac13-9cf6d719ad68",
+   "HairJoint-fcefea6d-e9ac-4076-98b1-ac9bb9a3e3c7",
+   "HairJoint-57df0d23-f4d6-4791-83f7-17c36fc4ff02",
+   "HairJoint-a37fc5ef-4292-4cd9-806e-bd3ea7c61ff8",
+   "HairJoint-5a957a85-fc75-4a79-a6a6-dc8c1cafbf53",
+   "HairJoint-a348fae2-b1db-440b-abbe-a7a43acf651b",
+   "HairJoint-433887c8-cb8b-4b9d-a5a2-833927dcccd3",
+   "HairJoint-75e1bc5b-f4a6-4198-8b00-caa3ded05733",
+   "HairJoint-17dd99c0-b8b4-401e-8479-b7feae55acc4",
+   "HairJoint-e619f702-8b6a-4d41-87d6-b17b67b95405",
+   "HairJoint-8e6ca9df-89f3-41b0-a20d-9af041e86b9e",
+   "HairJoint-277c83d4-a7e9-4da6-883b-c7ace71aacd5",
+   "HairJoint-827c4fac-d0a9-497e-9b16-99c6e9bc2a09",
+   "HairJoint-795840ac-cc55-4cb0-ab5f-81c16bf834df",
+   "HairJoint-7a327e31-72de-4128-9eb3-10a73f13016d",
+   "HairJoint-ada6194d-3d07-4810-950f-732756e3d330",
+   "HairJoint-18025069-f981-4979-9662-46df16d897e6",
+   "HairJoint-e77bf0e4-a6fb-403b-85cd-3ff552a703d7",
+   "HairJoint-0070fd8e-1d1d-4216-a5a2-df0d52726bc6",
+   "HairJoint-7b6e01d4-c7ef-49fa-b525-4cc9c68f8a65",
+   "HairJoint-fecd8a29-178d-473e-9424-6adaa3d16907",
+   "HairJoint-ac5d02cc-38cd-4155-838f-640d26291f5b",
+   "J_Bip_L_Shoulder",
+   "J_Bip_L_UpperArm",
+   "J_Bip_L_LowerArm",
+   "J_Bip_L_Hand",
+   "J_Bip_L_Index1",
+   "J_Bip_L_Index2",
+   "J_Bip_L_Index3",
+   "J_Bip_L_Index3_end",
+   "J_Bip_L_Little1",
+   "J_Bip_L_Little2",
+   "J_Bip_L_Little3",
+   "J_Bip_L_Little3_end",
+   "J_Bip_L_Middle1",
+   "J_Bip_L_Middle2",
+   "J_Bip_L_Middle3",
+   "J_Bip_L_Middle3_end",
+   "J_Bip_L_Ring1",
+   "J_Bip_L_Ring2",
+   "J_Bip_L_Ring3",
+   "J_Bip_L_Ring3_end",
+   "J_Bip_L_Thumb1",
+   "J_Bip_L_Thumb2",
+   "J_Bip_L_Thumb3",
+   "J_Bip_L_Thumb3_end",
+   "J_Bip_R_Shoulder",
+   "J_Bip_R_UpperArm",
+   "J_Bip_R_LowerArm",
+   "J_Bip_R_Hand",
+   "J_Bip_R_Index1",
+   "J_Bip_R_Index2",
+   "J_Bip_R_Index3",
+   "J_Bip_R_Index3_end",
+   "J_Bip_R_Little1",
+   "J_Bip_R_Little2",
+   "J_Bip_R_Little3",
+   "J_Bip_R_Little3_end",
+   "J_Bip_R_Middle1",
+   "J_Bip_R_Middle2",
+   "J_Bip_R_Middle3",
+   "J_Bip_R_Middle3_end",
+   "J_Bip_R_Ring1",
+   "J_Bip_R_Ring2",
+   "J_Bip_R_Ring3",
+   "J_Bip_R_Ring3_end",
+   "J_Bip_R_Thumb1",
+   "J_Bip_R_Thumb2",
+   "J_Bip_R_Thumb3",
+   "J_Bip_R_Thumb3_end",
+   "J_Bip_L_UpperLeg",
+   "J_Sec_L_SkirtBack",
+   "J_Sec_L_SkirtBack_end",
+   "J_Sec_L_SkirtFront",
+   "J_Sec_L_SkirtFront_end",
+   "J_Sec_L_SkirtSide",
+   "J_Sec_L_SkirtSide_end",
+   "J_Bip_L_LowerLeg",
+   "J_Bip_L_Foot",
+   "J_Bip_L_ToeBase",
+   "J_Bip_L_ToeBase_end",
+   "J_Bip_R_UpperLeg",
+   "J_Sec_R_SkirtBack",
+   "J_Sec_R_SkirtBack_end",
+   "J_Sec_R_SkirtFront",
+   "J_Sec_R_SkirtFront_end",
+   "J_Sec_R_SkirtSide",
+   "J_Sec_R_SkirtSide_end",
+   "J_Bip_R_LowerLeg",
+   "J_Bip_R_Foot",
+   "J_Bip_R_ToeBase",
+   "J_Bip_R_ToeBase_end"
+  ],
+  "nodes": [
+   "Face",
+   "Body",
+   "Root",
+   "J_Bip_C_Hips",
+   "J_Bip_C_Spine",
+   "J_Bip_C_Chest",
+   "J_Bip_C_UpperChest",
+   "J_Sec_L_Bust1",
+   "J_Sec_L_Bust2",
+   "J_Sec_R_Bust1",
+   "J_Sec_R_Bust2",
+   "J_Bip_C_Neck",
+   "J_Bip_C_Head",
+   "J_Adj_L_FaceEyeSet",
+   "J_Adj_L_FaceEye",
+   "J_Adj_R_FaceEyeSet",
+   "J_Adj_R_FaceEye",
+   "HairJoint-1906a1ce-1b58-4a73-8500-32a1e759a35c",
+   "HairJoint-f0b7c795-5106-4fab-beb9-c0f895e88a89",
+   "HairJoint-b46fdffa-a53f-4076-83e4-7a50dcb8234f",
+   "HairJoint-38cdccb9-4500-49c5-8a0d-def1e7c03f3a",
+   "HairJoint-0d9961ed-f925-45ac-b491-6815dbb9da79",
+   "HairJoint-4b19ab6e-33be-4ff7-9048-3e528cf52d76",
+   "HairJoint-93451e85-eaf6-49cf-bea7-11e9b1b1d0bc",
+   "HairJoint-b6d75a88-8b98-4f07-9970-2e20ae497072",
+   "HairJoint-ea9b0d11-3499-419f-b9ed-4e7c4f789a18",
+   "HairJoint-f11d0e77-af7d-4089-92fd-77f6fc09ef15",
+   "HairJoint-40bf39dd-d75d-44d7-a3f8-400ac041517f",
+   "HairJoint-1c4c06f4-799d-407a-a632-c5135e23387f",
+   "HairJoint-ebd652d7-9c7a-4991-a7b5-1541d3b62fa9",
+   "HairJoint-15cbe406-4099-45b5-856c-8c5abbdadeef",
+   "HairJoint-aabbd2b4-0b1a-449e-a67c-282631e03201",
+   "HairJoint-0ce90ef2-aa02-4999-a9bb-d879a378bb21",
+   "HairJoint-60421b4c-bee2-4d6b-8ff9-a2cc1da1bea4",
+   "HairJoint-1b387e37-081e-4fbe-8dd9-7d85bb0ad3ed",
+   "HairJoint-54c37321-c7aa-433d-928c-7444e829c2b9",
+   "HairJoint-028f7d9a-b8a4-4d92-b7c6-bcf3a0f01695",
+   "HairJoint-84ada00a-a986-4cea-87cf-9c0f68b18a7b",
+   "HairJoint-331be3ba-f4ac-4b44-ba0f-fbabc5e08355",
+   "HairJoint-ec053d53-1f0e-461d-92d1-b15ce5b0440b",
+   "HairJoint-31d1f4de-c7b3-470d-80bc-d01bf2b2f3cc",
+   "HairJoint-0c658cdc-553a-4463-943c-6e29211baf25",
+   "HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860",
+   "HairJoint-d08f744f-718c-4a2d-9d01-9d4703e10bb3",
+   "HairJoint-ca96780f-32c3-421c-9f5e-5da67a97a66d",
+   "HairJoint-50f8bae7-fb88-4a40-ba0c-6b9ac256457f",
+   "HairJoint-adec11db-72d9-4ee5-9d13-21501122b31d",
+   "HairJoint-fb2f6c7c-94cf-4cf3-832b-257007f99c70",
+   "HairJoint-986849f0-0394-4f7d-a20e-f45e992ce63d",
+   "HairJoint-d89208f3-3830-47fb-bc1c-a064cec35a18",
+   "HairJoint-1f501bdd-986c-41f2-9e3d-be318408450e",
+   "HairJoint-322d03dd-2ad4-45ef-bef1-2172c7b4af0d",
+   "HairJoint-d7d24428-65d9-40d8-a3be-86d09e87d633",
+   "HairJoint-bfc0a0dc-2de6-40f8-ad96-79615fa1817d",
+   "HairJoint-9e951200-9c36-4f68-81d7-872a722c40bb",
+   "HairJoint-5e784232-233f-4061-8194-8f591be00b81",
+   "HairJoint-51d33840-0f98-4d36-a192-5faae8750315",
+   "HairJoint-74713f61-9349-436f-a5f9-431329c8448c",
+   "HairJoint-32ea4f94-ae34-4479-ac13-9cf6d719ad68",
+   "HairJoint-fcefea6d-e9ac-4076-98b1-ac9bb9a3e3c7",
+   "HairJoint-57df0d23-f4d6-4791-83f7-17c36fc4ff02",
+   "HairJoint-a37fc5ef-4292-4cd9-806e-bd3ea7c61ff8",
+   "HairJoint-5a957a85-fc75-4a79-a6a6-dc8c1cafbf53",
+   "HairJoint-a348fae2-b1db-440b-abbe-a7a43acf651b",
+   "HairJoint-433887c8-cb8b-4b9d-a5a2-833927dcccd3",
+   "HairJoint-75e1bc5b-f4a6-4198-8b00-caa3ded05733",
+   "HairJoint-17dd99c0-b8b4-401e-8479-b7feae55acc4",
+   "HairJoint-e619f702-8b6a-4d41-87d6-b17b67b95405",
+   "HairJoint-8e6ca9df-89f3-41b0-a20d-9af041e86b9e",
+   "HairJoint-277c83d4-a7e9-4da6-883b-c7ace71aacd5",
+   "HairJoint-827c4fac-d0a9-497e-9b16-99c6e9bc2a09",
+   "HairJoint-795840ac-cc55-4cb0-ab5f-81c16bf834df",
+   "HairJoint-7a327e31-72de-4128-9eb3-10a73f13016d",
+   "HairJoint-ada6194d-3d07-4810-950f-732756e3d330",
+   "HairJoint-18025069-f981-4979-9662-46df16d897e6",
+   "HairJoint-e77bf0e4-a6fb-403b-85cd-3ff552a703d7",
+   "HairJoint-0070fd8e-1d1d-4216-a5a2-df0d52726bc6",
+   "HairJoint-7b6e01d4-c7ef-49fa-b525-4cc9c68f8a65",
+   "HairJoint-fecd8a29-178d-473e-9424-6adaa3d16907",
+   "HairJoint-ac5d02cc-38cd-4155-838f-640d26291f5b",
+   "J_Bip_L_Shoulder",
+   "J_Bip_L_UpperArm",
+   "J_Bip_L_LowerArm",
+   "J_Bip_L_Hand",
+   "J_Bip_L_Index1",
+   "J_Bip_L_Index2",
+   "J_Bip_L_Index3",
+   "J_Bip_L_Index3_end",
+   "J_Bip_L_Little1",
+   "J_Bip_L_Little2",
+   "J_Bip_L_Little3",
+   "J_Bip_L_Little3_end",
+   "J_Bip_L_Middle1",
+   "J_Bip_L_Middle2",
+   "J_Bip_L_Middle3",
+   "J_Bip_L_Middle3_end",
+   "J_Bip_L_Ring1",
+   "J_Bip_L_Ring2",
+   "J_Bip_L_Ring3",
+   "J_Bip_L_Ring3_end",
+   "J_Bip_L_Thumb1",
+   "J_Bip_L_Thumb2",
+   "J_Bip_L_Thumb3",
+   "J_Bip_L_Thumb3_end",
+   "J_Bip_R_Shoulder",
+   "J_Bip_R_UpperArm",
+   "J_Bip_R_LowerArm",
+   "J_Bip_R_Hand",
+   "J_Bip_R_Index1",
+   "J_Bip_R_Index2",
+   "J_Bip_R_Index3",
+   "J_Bip_R_Index3_end",
+   "J_Bip_R_Little1",
+   "J_Bip_R_Little2",
+   "J_Bip_R_Little3",
+   "J_Bip_R_Little3_end",
+   "J_Bip_R_Middle1",
+   "J_Bip_R_Middle2",
+   "J_Bip_R_Middle3",
+   "J_Bip_R_Middle3_end",
+   "J_Bip_R_Ring1",
+   "J_Bip_R_Ring2",
+   "J_Bip_R_Ring3",
+   "J_Bip_R_Ring3_end",
+   "J_Bip_R_Thumb1",
+   "J_Bip_R_Thumb2",
+   "J_Bip_R_Thumb3",
+   "J_Bip_R_Thumb3_end",
+   "J_Bip_L_UpperLeg",
+   "J_Sec_L_SkirtBack",
+   "J_Sec_L_SkirtBack_end",
+   "J_Sec_L_SkirtFront",
+   "J_Sec_L_SkirtFront_end",
+   "J_Sec_L_SkirtSide",
+   "J_Sec_L_SkirtSide_end",
+   "J_Bip_L_LowerLeg",
+   "J_Bip_L_Foot",
+   "J_Bip_L_ToeBase",
+   "J_Bip_L_ToeBase_end",
+   "J_Bip_R_UpperLeg",
+   "J_Sec_R_SkirtBack",
+   "J_Sec_R_SkirtBack_end",
+   "J_Sec_R_SkirtFront",
+   "J_Sec_R_SkirtFront_end",
+   "J_Sec_R_SkirtSide",
+   "J_Sec_R_SkirtSide_end",
+   "J_Bip_R_LowerLeg",
+   "J_Bip_R_Foot",
+   "J_Bip_R_ToeBase",
+   "J_Bip_R_ToeBase_end",
+   "Hairs",
+   "Hair001",
+   "secondary"
+  ],
+  "morphs": [
+   "Face.M_F00_000_00_Fcl_ALL_Angry",
+   "Face.M_F00_000_00_Fcl_ALL_Fun",
+   "Face.M_F00_000_00_Fcl_ALL_Joy",
+   "Face.M_F00_000_00_Fcl_ALL_Sorrow",
+   "Face.M_F00_000_00_Fcl_ALL_Surprised",
+   "Face.M_F00_000_00_Fcl_BRW_Angry",
+   "Face.M_F00_000_00_Fcl_BRW_Fun",
+   "Face.M_F00_000_00_Fcl_BRW_Joy",
+   "Face.M_F00_000_00_Fcl_BRW_Sorrow",
+   "Face.M_F00_000_00_Fcl_BRW_Surprised",
+   "Face.M_F00_000_00_Fcl_EYE_Natural",
+   "Face.M_F00_000_00_Fcl_EYE_Angry",
+   "Face.M_F00_000_00_Fcl_EYE_Close",
+   "Face.M_F00_000_00_Fcl_EYE_Close_R",
+   "Face.M_F00_000_00_Fcl_EYE_Close_L",
+   "Face.M_F00_000_00_Fcl_EYE_Joy",
+   "Face.M_F00_000_00_Fcl_EYE_Joy_R",
+   "Face.M_F00_000_00_Fcl_EYE_Joy_L",
+   "Face.M_F00_000_00_Fcl_EYE_Sorrow",
+   "Face.M_F00_000_00_Fcl_EYE_Surprised",
+   "Face.M_F00_000_00_Fcl_EYE_Extra",
+   "Face.M_F00_000_00_Fcl_MTH_Up",
+   "Face.M_F00_000_00_Fcl_MTH_Down",
+   "Face.M_F00_000_00_Fcl_MTH_Angry",
+   "Face.M_F00_000_00_Fcl_MTH_Neutral",
+   "Face.M_F00_000_00_Fcl_MTH_Fun",
+   "Face.M_F00_000_00_Fcl_MTH_Joy",
+   "Face.M_F00_000_00_Fcl_MTH_Sorrow",
+   "Face.M_F00_000_00_Fcl_MTH_Surprised",
+   "Face.M_F00_000_00_Fcl_MTH_A",
+   "Face.M_F00_000_00_Fcl_MTH_I",
+   "Face.M_F00_000_00_Fcl_MTH_U",
+   "Face.M_F00_000_00_Fcl_MTH_E",
+   "Face.M_F00_000_00_Fcl_MTH_O",
+   "Face.M_F00_000_00_Fcl_HA_Fung1",
+   "Face.M_F00_000_00_Fcl_HA_Fung1_Low",
+   "Face.M_F00_000_00_Fcl_HA_Fung1_Up",
+   "Face.M_F00_000_00_Fcl_HA_Fung2",
+   "Face.M_F00_000_00_Fcl_HA_Fung2_Low",
+   "Face.M_F00_000_00_Fcl_HA_Fung2_Up",
+   "EyeExtra_01.M_F00_000_00_EyeExtra_On"
+  ],
+  "clips": [],
+  "vrmExpressions": [
+   {
+    "name": "Neutral",
+    "preset": "neutral"
+   },
+   {
+    "name": "A",
+    "preset": "a"
+   },
+   {
+    "name": "I",
+    "preset": "i"
+   },
+   {
+    "name": "U",
+    "preset": "u"
+   },
+   {
+    "name": "E",
+    "preset": "e"
+   },
+   {
+    "name": "O",
+    "preset": "o"
+   },
+   {
+    "name": "Blink",
+    "preset": "blink"
+   },
+   {
+    "name": "Blink_L",
+    "preset": "blink_l"
+   },
+   {
+    "name": "Blink_R",
+    "preset": "blink_r"
+   },
+   {
+    "name": "Angry",
+    "preset": "angry"
+   },
+   {
+    "name": "Fun",
+    "preset": "fun"
+   },
+   {
+    "name": "Joy",
+    "preset": "joy"
+   },
+   {
+    "name": "Sorrow",
+    "preset": "sorrow"
+   },
+   {
+    "name": "Surprised",
+    "preset": "unknown"
+   },
+   {
+    "name": "Extra",
+    "preset": "unknown"
+   }
+  ],
+  "humanBones": [
+   {
+    "bone": "hips",
+    "node": "J_Bip_C_Hips"
+   },
+   {
+    "bone": "leftUpperLeg",
+    "node": "J_Bip_L_UpperLeg"
+   },
+   {
+    "bone": "rightUpperLeg",
+    "node": "J_Bip_R_UpperLeg"
+   },
+   {
+    "bone": "leftLowerLeg",
+    "node": "J_Bip_L_LowerLeg"
+   },
+   {
+    "bone": "rightLowerLeg",
+    "node": "J_Bip_R_LowerLeg"
+   },
+   {
+    "bone": "leftFoot",
+    "node": "J_Bip_L_Foot"
+   },
+   {
+    "bone": "rightFoot",
+    "node": "J_Bip_R_Foot"
+   },
+   {
+    "bone": "spine",
+    "node": "J_Bip_C_Spine"
+   },
+   {
+    "bone": "chest",
+    "node": "J_Bip_C_Chest"
+   },
+   {
+    "bone": "neck",
+    "node": "J_Bip_C_Neck"
+   },
+   {
+    "bone": "head",
+    "node": "J_Bip_C_Head"
+   },
+   {
+    "bone": "leftShoulder",
+    "node": "J_Bip_L_Shoulder"
+   },
+   {
+    "bone": "rightShoulder",
+    "node": "J_Bip_R_Shoulder"
+   },
+   {
+    "bone": "leftUpperArm",
+    "node": "J_Bip_L_UpperArm"
+   },
+   {
+    "bone": "rightUpperArm",
+    "node": "J_Bip_R_UpperArm"
+   },
+   {
+    "bone": "leftLowerArm",
+    "node": "J_Bip_L_LowerArm"
+   },
+   {
+    "bone": "rightLowerArm",
+    "node": "J_Bip_R_LowerArm"
+   },
+   {
+    "bone": "leftHand",
+    "node": "J_Bip_L_Hand"
+   },
+   {
+    "bone": "rightHand",
+    "node": "J_Bip_R_Hand"
+   },
+   {
+    "bone": "leftToes",
+    "node": "J_Bip_L_ToeBase"
+   },
+   {
+    "bone": "rightToes",
+    "node": "J_Bip_R_ToeBase"
+   },
+   {
+    "bone": "leftEye",
+    "node": "J_Adj_L_FaceEye"
+   },
+   {
+    "bone": "rightEye",
+    "node": "J_Adj_R_FaceEye"
+   },
+   {
+    "bone": "leftThumbProximal",
+    "node": "J_Bip_L_Thumb1"
+   },
+   {
+    "bone": "leftThumbIntermediate",
+    "node": "J_Bip_L_Thumb2"
+   },
+   {
+    "bone": "leftThumbDistal",
+    "node": "J_Bip_L_Thumb3"
+   },
+   {
+    "bone": "leftIndexProximal",
+    "node": "J_Bip_L_Index1"
+   },
+   {
+    "bone": "leftIndexIntermediate",
+    "node": "J_Bip_L_Index2"
+   },
+   {
+    "bone": "leftIndexDistal",
+    "node": "J_Bip_L_Index3"
+   },
+   {
+    "bone": "leftMiddleProximal",
+    "node": "J_Bip_L_Middle1"
+   },
+   {
+    "bone": "leftMiddleIntermediate",
+    "node": "J_Bip_L_Middle2"
+   },
+   {
+    "bone": "leftMiddleDistal",
+    "node": "J_Bip_L_Middle3"
+   },
+   {
+    "bone": "leftRingProximal",
+    "node": "J_Bip_L_Ring1"
+   },
+   {
+    "bone": "leftRingIntermediate",
+    "node": "J_Bip_L_Ring2"
+   },
+   {
+    "bone": "leftRingDistal",
+    "node": "J_Bip_L_Ring3"
+   },
+   {
+    "bone": "leftLittleProximal",
+    "node": "J_Bip_L_Little1"
+   },
+   {
+    "bone": "leftLittleIntermediate",
+    "node": "J_Bip_L_Little2"
+   },
+   {
+    "bone": "leftLittleDistal",
+    "node": "J_Bip_L_Little3"
+   },
+   {
+    "bone": "rightThumbProximal",
+    "node": "J_Bip_R_Thumb1"
+   },
+   {
+    "bone": "rightThumbIntermediate",
+    "node": "J_Bip_R_Thumb2"
+   },
+   {
+    "bone": "rightThumbDistal",
+    "node": "J_Bip_R_Thumb3"
+   },
+   {
+    "bone": "rightIndexProximal",
+    "node": "J_Bip_R_Index1"
+   },
+   {
+    "bone": "rightIndexIntermediate",
+    "node": "J_Bip_R_Index2"
+   },
+   {
+    "bone": "rightIndexDistal",
+    "node": "J_Bip_R_Index3"
+   },
+   {
+    "bone": "rightMiddleProximal",
+    "node": "J_Bip_R_Middle1"
+   },
+   {
+    "bone": "rightMiddleIntermediate",
+    "node": "J_Bip_R_Middle2"
+   },
+   {
+    "bone": "rightMiddleDistal",
+    "node": "J_Bip_R_Middle3"
+   },
+   {
+    "bone": "rightRingProximal",
+    "node": "J_Bip_R_Ring1"
+   },
+   {
+    "bone": "rightRingIntermediate",
+    "node": "J_Bip_R_Ring2"
+   },
+   {
+    "bone": "rightRingDistal",
+    "node": "J_Bip_R_Ring3"
+   },
+   {
+    "bone": "rightLittleProximal",
+    "node": "J_Bip_R_Little1"
+   },
+   {
+    "bone": "rightLittleIntermediate",
+    "node": "J_Bip_R_Little2"
+   },
+   {
+    "bone": "rightLittleDistal",
+    "node": "J_Bip_R_Little3"
+   },
+   {
+    "bone": "upperChest",
+    "node": "J_Bip_C_UpperChest"
+   }
+  ]
+ },
+ "VRM1_Constraint_Twist_Sample.vrm": {
+  "format": "vrm1",
+  "bones": [
+   "J_Bip_C_Hips",
+   "J_Aim_L_UpperLeg",
+   "J_Roll_L_UpperLeg",
+   "J_Sec_L_TopsUpperLegBack",
+   "J_Sec_L_TopsUpperLegBack_end",
+   "J_Sec_L_TopsUpperLegFront",
+   "J_Sec_L_TopsUpperLegFront_end",
+   "J_Sec_L_TopsUpperLegSide",
+   "J_Sec_L_TopsUpperLegSide_end",
+   "J_Aim_R_UpperLeg",
+   "J_Roll_R_UpperLeg",
+   "J_Sec_R_TopsUpperLegBack",
+   "J_Sec_R_TopsUpperLegBack_end",
+   "J_Sec_R_TopsUpperLegFront",
+   "J_Sec_R_TopsUpperLegFront_end",
+   "J_Sec_R_TopsUpperLegSide",
+   "J_Sec_R_TopsUpperLegSide_end",
+   "J_Bip_C_Spine",
+   "J_Bip_C_Chest",
+   "J_Bip_C_UpperChest",
+   "J_Bip_C_Neck",
+   "J_Bip_C_Head",
+   "J_Adj_L_FaceEye",
+   "J_Adj_R_FaceEye",
+   "J_Sec_Hair1_01",
+   "J_Sec_Hair2_01",
+   "J_Sec_Hair2_01_end",
+   "J_Sec_Hair1_02",
+   "J_Sec_Hair2_02",
+   "J_Sec_Hair2_02_end",
+   "J_Sec_Hair1_03",
+   "J_Sec_Hair2_03",
+   "J_Sec_Hair2_03_end",
+   "J_Sec_Hair1_04",
+   "J_Sec_Hair2_04",
+   "J_Sec_Hair2_04_end",
+   "J_Sec_Hair1_05",
+   "J_Sec_Hair2_05",
+   "J_Sec_Hair3_05",
+   "J_Sec_Hair4_05",
+   "J_Sec_Hair5_05",
+   "J_Sec_Hair6_05",
+   "J_Sec_Hair6_05_end",
+   "J_Sec_Hair1_06",
+   "J_Sec_Hair2_06",
+   "J_Sec_Hair3_06",
+   "J_Sec_Hair4_06",
+   "J_Sec_Hair5_06",
+   "J_Sec_Hair5_06_end",
+   "J_Sec_Hair1_07",
+   "J_Sec_Hair2_07",
+   "J_Sec_Hair3_07",
+   "J_Sec_Hair4_07",
+   "J_Sec_Hair5_07",
+   "J_Sec_Hair5_07_end",
+   "J_Sec_Hair1_08",
+   "J_Sec_Hair2_08",
+   "J_Sec_Hair3_08",
+   "J_Sec_Hair4_08",
+   "J_Sec_Hair5_08",
+   "J_Sec_Hair5_08_end",
+   "J_Sec_Hair1_09",
+   "J_Sec_Hair2_09",
+   "J_Sec_Hair3_09",
+   "J_Sec_Hair4_09",
+   "J_Sec_Hair5_09",
+   "J_Sec_Hair5_09_end",
+   "J_Sec_Hair1_10",
+   "J_Sec_Hair2_10",
+   "J_Sec_Hair3_10",
+   "J_Sec_Hair4_10",
+   "J_Sec_Hair5_10",
+   "J_Sec_Hair5_10_end",
+   "J_Sec_Hair1_11",
+   "J_Sec_Hair2_11",
+   "J_Sec_Hair3_11",
+   "J_Sec_Hair4_11",
+   "J_Sec_Hair4_11_end",
+   "J_Sec_Hair1_12",
+   "J_Sec_Hair2_12",
+   "J_Sec_Hair3_12",
+   "J_Sec_Hair4_12",
+   "J_Sec_Hair4_12_end",
+   "J_Bip_L_Shoulder",
+   "J_Aim_L_Shoulder",
+   "J_Roll_L_UpperArm",
+   "J_Aim_L_TopsUpperArm",
+   "J_Sec_L_TopsUpperArmInside",
+   "J_Sec_L_TopsUpperArmInside_end",
+   "J_Sec_L_TopsUpperArmOutside",
+   "J_Sec_L_TopsUpperArmOutside_end",
+   "J_Bip_L_UpperArm",
+   "J_Bip_L_LowerArm",
+   "J_Bip_L_Hand",
+   "J_Bip_L_Index1",
+   "J_Bip_L_Index2",
+   "J_Bip_L_Index3",
+   "J_Bip_L_Little1",
+   "J_Bip_L_Little2",
+   "J_Bip_L_Little3",
+   "J_Bip_L_Middle1",
+   "J_Bip_L_Middle2",
+   "J_Bip_L_Middle3",
+   "J_Bip_L_Ring1",
+   "J_Bip_L_Ring2",
+   "J_Bip_L_Ring3",
+   "J_Bip_L_Thumb1",
+   "J_Bip_L_Thumb2",
+   "J_Bip_L_Thumb3",
+   "J_Roll_L_Hand",
+   "J_Roll_L_LowerArm",
+   "J_Roll_L_Elbow",
+   "J_Bip_R_Shoulder",
+   "J_Aim_R_Shoulder",
+   "J_Roll_R_UpperArm",
+   "J_Aim_R_TopsUpperArm",
+   "J_Sec_R_TopsUpperArmInside",
+   "J_Sec_R_TopsUpperArmInside_end",
+   "J_Sec_R_TopsUpperArmOutside",
+   "J_Sec_R_TopsUpperArmOutside_end",
+   "J_Bip_R_UpperArm",
+   "J_Bip_R_LowerArm",
+   "J_Bip_R_Hand",
+   "J_Bip_R_Index1",
+   "J_Bip_R_Index2",
+   "J_Bip_R_Index3",
+   "J_Bip_R_Little1",
+   "J_Bip_R_Little2",
+   "J_Bip_R_Little3",
+   "J_Bip_R_Middle1",
+   "J_Bip_R_Middle2",
+   "J_Bip_R_Middle3",
+   "J_Bip_R_Ring1",
+   "J_Bip_R_Ring2",
+   "J_Bip_R_Ring3",
+   "J_Bip_R_Thumb1",
+   "J_Bip_R_Thumb2",
+   "J_Bip_R_Thumb3",
+   "J_Roll_R_Hand",
+   "J_Roll_R_LowerArm",
+   "J_Roll_R_Elbow",
+   "J_Sec_L_Bust1",
+   "J_Sec_L_Bust2",
+   "J_Sec_R_Bust1",
+   "J_Sec_R_Bust2",
+   "J_Bip_L_UpperLeg",
+   "J_Bip_L_LowerLeg",
+   "J_Bip_L_Foot",
+   "J_Bip_L_ToeBase",
+   "J_Bip_L_ToeBase_end",
+   "J_Bip_R_UpperLeg",
+   "J_Bip_R_LowerLeg",
+   "J_Bip_R_Foot",
+   "J_Bip_R_ToeBase"
+  ],
+  "nodes": [
+   "Body",
+   "Face",
+   "Hair",
+   "Root",
+   "J_Bip_C_Hips",
+   "J_Aim_L_UpperLeg",
+   "J_Roll_L_UpperLeg",
+   "J_Sec_L_TopsUpperLegBack",
+   "J_Sec_L_TopsUpperLegBack_end",
+   "J_Sec_L_TopsUpperLegFront",
+   "J_Sec_L_TopsUpperLegFront_end",
+   "J_Sec_L_TopsUpperLegSide",
+   "J_Sec_L_TopsUpperLegSide_end",
+   "J_Aim_R_UpperLeg",
+   "J_Roll_R_UpperLeg",
+   "J_Sec_R_TopsUpperLegBack",
+   "J_Sec_R_TopsUpperLegBack_end",
+   "J_Sec_R_TopsUpperLegFront",
+   "J_Sec_R_TopsUpperLegFront_end",
+   "J_Sec_R_TopsUpperLegSide",
+   "J_Sec_R_TopsUpperLegSide_end",
+   "J_Bip_C_Spine",
+   "J_Bip_C_Chest",
+   "J_Bip_C_UpperChest",
+   "J_Bip_C_Neck",
+   "J_Bip_C_Head",
+   "J_Adj_L_FaceEye",
+   "J_Adj_R_FaceEye",
+   "J_Bip_C_Head_end",
+   "J_Sec_Hair1_01",
+   "J_Sec_Hair2_01",
+   "J_Sec_Hair2_01_end",
+   "J_Sec_Hair1_02",
+   "J_Sec_Hair2_02",
+   "J_Sec_Hair2_02_end",
+   "J_Sec_Hair1_03",
+   "J_Sec_Hair2_03",
+   "J_Sec_Hair2_03_end",
+   "J_Sec_Hair1_04",
+   "J_Sec_Hair2_04",
+   "J_Sec_Hair2_04_end",
+   "J_Sec_Hair1_05",
+   "J_Sec_Hair2_05",
+   "J_Sec_Hair3_05",
+   "J_Sec_Hair4_05",
+   "J_Sec_Hair5_05",
+   "J_Sec_Hair6_05",
+   "J_Sec_Hair6_05_end",
+   "J_Sec_Hair1_06",
+   "J_Sec_Hair2_06",
+   "J_Sec_Hair3_06",
+   "J_Sec_Hair4_06",
+   "J_Sec_Hair5_06",
+   "J_Sec_Hair5_06_end",
+   "J_Sec_Hair1_07",
+   "J_Sec_Hair2_07",
+   "J_Sec_Hair3_07",
+   "J_Sec_Hair4_07",
+   "J_Sec_Hair5_07",
+   "J_Sec_Hair5_07_end",
+   "J_Sec_Hair1_08",
+   "J_Sec_Hair2_08",
+   "J_Sec_Hair3_08",
+   "J_Sec_Hair4_08",
+   "J_Sec_Hair5_08",
+   "J_Sec_Hair5_08_end",
+   "J_Sec_Hair1_09",
+   "J_Sec_Hair2_09",
+   "J_Sec_Hair3_09",
+   "J_Sec_Hair4_09",
+   "J_Sec_Hair5_09",
+   "J_Sec_Hair5_09_end",
+   "J_Sec_Hair1_10",
+   "J_Sec_Hair2_10",
+   "J_Sec_Hair3_10",
+   "J_Sec_Hair4_10",
+   "J_Sec_Hair5_10",
+   "J_Sec_Hair5_10_end",
+   "J_Sec_Hair1_11",
+   "J_Sec_Hair2_11",
+   "J_Sec_Hair3_11",
+   "J_Sec_Hair4_11",
+   "J_Sec_Hair4_11_end",
+   "J_Sec_Hair1_12",
+   "J_Sec_Hair2_12",
+   "J_Sec_Hair3_12",
+   "J_Sec_Hair4_12",
+   "J_Sec_Hair4_12_end",
+   "J_Bip_L_Shoulder",
+   "J_Aim_L_Shoulder",
+   "J_Roll_L_UpperArm",
+   "J_Aim_L_TopsUpperArm",
+   "J_Sec_L_TopsUpperArmInside",
+   "J_Sec_L_TopsUpperArmInside_end",
+   "J_Sec_L_TopsUpperArmOutside",
+   "J_Sec_L_TopsUpperArmOutside_end",
+   "J_Bip_L_UpperArm",
+   "J_Bip_L_LowerArm",
+   "J_Bip_L_Hand",
+   "J_Bip_L_Index1",
+   "J_Bip_L_Index2",
+   "J_Bip_L_Index3",
+   "J_Bip_L_Index3_end",
+   "J_Bip_L_Little1",
+   "J_Bip_L_Little2",
+   "J_Bip_L_Little3",
+   "J_Bip_L_Little3_end",
+   "J_Bip_L_Middle1",
+   "J_Bip_L_Middle2",
+   "J_Bip_L_Middle3",
+   "J_Bip_L_Middle3_end",
+   "J_Bip_L_Ring1",
+   "J_Bip_L_Ring2",
+   "J_Bip_L_Ring3",
+   "J_Bip_L_Ring3_end",
+   "J_Bip_L_Thumb1",
+   "J_Bip_L_Thumb2",
+   "J_Bip_L_Thumb3",
+   "J_Bip_L_Thumb3_end",
+   "J_Roll_L_Hand",
+   "J_Roll_L_LowerArm",
+   "J_Roll_L_Elbow",
+   "J_Bip_R_Shoulder",
+   "J_Aim_R_Shoulder",
+   "J_Roll_R_UpperArm",
+   "J_Aim_R_TopsUpperArm",
+   "J_Sec_R_TopsUpperArmInside",
+   "J_Sec_R_TopsUpperArmInside_end",
+   "J_Sec_R_TopsUpperArmOutside",
+   "J_Sec_R_TopsUpperArmOutside_end",
+   "J_Bip_R_UpperArm",
+   "J_Bip_R_LowerArm",
+   "J_Bip_R_Hand",
+   "J_Bip_R_Index1",
+   "J_Bip_R_Index2",
+   "J_Bip_R_Index3",
+   "J_Bip_R_Index3_end",
+   "J_Bip_R_Little1",
+   "J_Bip_R_Little2",
+   "J_Bip_R_Little3",
+   "J_Bip_R_Little3_end",
+   "J_Bip_R_Middle1",
+   "J_Bip_R_Middle2",
+   "J_Bip_R_Middle3",
+   "J_Bip_R_Middle3_end",
+   "J_Bip_R_Ring1",
+   "J_Bip_R_Ring2",
+   "J_Bip_R_Ring3",
+   "J_Bip_R_Ring3_end",
+   "J_Bip_R_Thumb1",
+   "J_Bip_R_Thumb2",
+   "J_Bip_R_Thumb3",
+   "J_Bip_R_Thumb3_end",
+   "J_Roll_R_Hand",
+   "J_Roll_R_LowerArm",
+   "J_Roll_R_Elbow",
+   "J_Sec_L_Bust1",
+   "J_Sec_L_Bust2",
+   "J_Sec_R_Bust1",
+   "J_Sec_R_Bust2",
+   "J_Bip_L_UpperLeg",
+   "J_Bip_L_LowerLeg",
+   "J_Bip_L_Foot",
+   "J_Bip_L_ToeBase",
+   "J_Bip_L_ToeBase_end",
+   "J_Bip_R_UpperLeg",
+   "J_Bip_R_LowerLeg",
+   "J_Bip_R_Foot",
+   "J_Bip_R_ToeBase",
+   "J_Bip_R_ToeBase_end",
+   "secondary"
+  ],
+  "morphs": [
+   "Face_Blendshape.Fcl_ALL_Neutral",
+   "Face_Blendshape.Fcl_ALL_Angry",
+   "Face_Blendshape.Fcl_ALL_Fun",
+   "Face_Blendshape.Fcl_ALL_Joy",
+   "Face_Blendshape.Fcl_ALL_Sorrow",
+   "Face_Blendshape.Fcl_ALL_Surprised",
+   "Face_Blendshape.Fcl_BRW_Angry",
+   "Face_Blendshape.Fcl_BRW_Fun",
+   "Face_Blendshape.Fcl_BRW_Joy",
+   "Face_Blendshape.Fcl_BRW_Sorrow",
+   "Face_Blendshape.Fcl_BRW_Surprised",
+   "Face_Blendshape.Fcl_EYE_Natural",
+   "Face_Blendshape.Fcl_EYE_Close",
+   "Face_Blendshape.Fcl_EYE_Close_L",
+   "Face_Blendshape.Fcl_EYE_Close_R",
+   "Face_Blendshape.Fcl_EYE_Angry",
+   "Face_Blendshape.Fcl_EYE_Fun",
+   "Face_Blendshape.Fcl_EYE_Joy",
+   "Face_Blendshape.Fcl_EYE_Joy_L",
+   "Face_Blendshape.Fcl_EYE_Joy_R",
+   "Face_Blendshape.Fcl_EYE_Sorrow",
+   "Face_Blendshape.Fcl_EYE_Surprised",
+   "Face_Blendshape.Fcl_EYE_HighlightHide",
+   "Face_Blendshape.Fcl_EYE_IrisHide",
+   "Face_Blendshape.Fcl_EYE_Spread",
+   "Face_Blendshape.Fcl_MTH_Neutral",
+   "Face_Blendshape.Fcl_MTH_Close",
+   "Face_Blendshape.Fcl_MTH_Angry",
+   "Face_Blendshape.Fcl_MTH_Fun",
+   "Face_Blendshape.Fcl_MTH_Joy",
+   "Face_Blendshape.Fcl_MTH_Sorrow",
+   "Face_Blendshape.Fcl_MTH_Surprised",
+   "Face_Blendshape.Fcl_MTH_Up",
+   "Face_Blendshape.Fcl_MTH_Down",
+   "Face_Blendshape.Fcl_MTH_Small",
+   "Face_Blendshape.Fcl_MTH_Large",
+   "Face_Blendshape.Fcl_MTH_A",
+   "Face_Blendshape.Fcl_MTH_I",
+   "Face_Blendshape.Fcl_MTH_U",
+   "Face_Blendshape.Fcl_MTH_E",
+   "Face_Blendshape.Fcl_MTH_O",
+   "Face_Blendshape.Fcl_MTH_SkinFung",
+   "Face_Blendshape.Fcl_MTH_SkinFung_L",
+   "Face_Blendshape.Fcl_MTH_SkinFung_R",
+   "Face_Blendshape.Fcl_HA_Fung1",
+   "Face_Blendshape.Fcl_HA_Fung1_Low",
+   "Face_Blendshape.Fcl_HA_Fung1_Up",
+   "Face_Blendshape.Fcl_HA_Fung2",
+   "Face_Blendshape.Fcl_HA_Fung2_Low",
+   "Face_Blendshape.Fcl_HA_Fung2_Up",
+   "Face_Blendshape.Fcl_HA_Fung3",
+   "Face_Blendshape.Fcl_HA_Fung3_Low",
+   "Face_Blendshape.Fcl_HA_Fung3_Up",
+   "Face_Blendshape.Fcl_HA_Hide",
+   "Face_Blendshape.Fcl_HA_Short",
+   "Face_Blendshape.Fcl_HA_ShortLow",
+   "Face_Blendshape.Fcl_HA_ShortUp"
+  ],
+  "clips": [],
+  "vrmExpressions": [
+   {
+    "name": "aa",
+    "preset": "aa"
+   },
+   {
+    "name": "angry",
+    "preset": "angry"
+   },
+   {
+    "name": "blink",
+    "preset": "blink"
+   },
+   {
+    "name": "blinkLeft",
+    "preset": "blinkLeft"
+   },
+   {
+    "name": "blinkRight",
+    "preset": "blinkRight"
+   },
+   {
+    "name": "ee",
+    "preset": "ee"
+   },
+   {
+    "name": "happy",
+    "preset": "happy"
+   },
+   {
+    "name": "ih",
+    "preset": "ih"
+   },
+   {
+    "name": "lookDown",
+    "preset": "lookDown"
+   },
+   {
+    "name": "lookLeft",
+    "preset": "lookLeft"
+   },
+   {
+    "name": "lookRight",
+    "preset": "lookRight"
+   },
+   {
+    "name": "lookUp",
+    "preset": "lookUp"
+   },
+   {
+    "name": "neutral",
+    "preset": "neutral"
+   },
+   {
+    "name": "oh",
+    "preset": "oh"
+   },
+   {
+    "name": "ou",
+    "preset": "ou"
+   },
+   {
+    "name": "relaxed",
+    "preset": "relaxed"
+   },
+   {
+    "name": "sad",
+    "preset": "sad"
+   },
+   {
+    "name": "surprised",
+    "preset": "surprised"
+   }
+  ],
+  "humanBones": [
+   {
+    "bone": "chest",
+    "node": "J_Bip_C_Chest"
+   },
+   {
+    "bone": "head",
+    "node": "J_Bip_C_Head"
+   },
+   {
+    "bone": "hips",
+    "node": "J_Bip_C_Hips"
+   },
+   {
+    "bone": "leftEye",
+    "node": "J_Adj_L_FaceEye"
+   },
+   {
+    "bone": "leftFoot",
+    "node": "J_Bip_L_Foot"
+   },
+   {
+    "bone": "leftHand",
+    "node": "J_Bip_L_Hand"
+   },
+   {
+    "bone": "leftIndexDistal",
+    "node": "J_Bip_L_Index3"
+   },
+   {
+    "bone": "leftIndexIntermediate",
+    "node": "J_Bip_L_Index2"
+   },
+   {
+    "bone": "leftIndexProximal",
+    "node": "J_Bip_L_Index1"
+   },
+   {
+    "bone": "leftLittleDistal",
+    "node": "J_Bip_L_Little3"
+   },
+   {
+    "bone": "leftLittleIntermediate",
+    "node": "J_Bip_L_Little2"
+   },
+   {
+    "bone": "leftLittleProximal",
+    "node": "J_Bip_L_Little1"
+   },
+   {
+    "bone": "leftLowerArm",
+    "node": "J_Bip_L_LowerArm"
+   },
+   {
+    "bone": "leftLowerLeg",
+    "node": "J_Bip_L_LowerLeg"
+   },
+   {
+    "bone": "leftMiddleDistal",
+    "node": "J_Bip_L_Middle3"
+   },
+   {
+    "bone": "leftMiddleIntermediate",
+    "node": "J_Bip_L_Middle2"
+   },
+   {
+    "bone": "leftMiddleProximal",
+    "node": "J_Bip_L_Middle1"
+   },
+   {
+    "bone": "leftRingDistal",
+    "node": "J_Bip_L_Ring3"
+   },
+   {
+    "bone": "leftRingIntermediate",
+    "node": "J_Bip_L_Ring2"
+   },
+   {
+    "bone": "leftRingProximal",
+    "node": "J_Bip_L_Ring1"
+   },
+   {
+    "bone": "leftShoulder",
+    "node": "J_Bip_L_Shoulder"
+   },
+   {
+    "bone": "leftThumbDistal",
+    "node": "J_Bip_L_Thumb3"
+   },
+   {
+    "bone": "leftThumbMetacarpal",
+    "node": "J_Bip_L_Thumb1"
+   },
+   {
+    "bone": "leftThumbProximal",
+    "node": "J_Bip_L_Thumb2"
+   },
+   {
+    "bone": "leftToes",
+    "node": "J_Bip_L_ToeBase"
+   },
+   {
+    "bone": "leftUpperArm",
+    "node": "J_Bip_L_UpperArm"
+   },
+   {
+    "bone": "leftUpperLeg",
+    "node": "J_Bip_L_UpperLeg"
+   },
+   {
+    "bone": "neck",
+    "node": "J_Bip_C_Neck"
+   },
+   {
+    "bone": "rightEye",
+    "node": "J_Adj_R_FaceEye"
+   },
+   {
+    "bone": "rightFoot",
+    "node": "J_Bip_R_Foot"
+   },
+   {
+    "bone": "rightHand",
+    "node": "J_Bip_R_Hand"
+   },
+   {
+    "bone": "rightIndexDistal",
+    "node": "J_Bip_R_Index3"
+   },
+   {
+    "bone": "rightIndexIntermediate",
+    "node": "J_Bip_R_Index2"
+   },
+   {
+    "bone": "rightIndexProximal",
+    "node": "J_Bip_R_Index1"
+   },
+   {
+    "bone": "rightLittleDistal",
+    "node": "J_Bip_R_Little3"
+   },
+   {
+    "bone": "rightLittleIntermediate",
+    "node": "J_Bip_R_Little2"
+   },
+   {
+    "bone": "rightLittleProximal",
+    "node": "J_Bip_R_Little1"
+   },
+   {
+    "bone": "rightLowerArm",
+    "node": "J_Bip_R_LowerArm"
+   },
+   {
+    "bone": "rightLowerLeg",
+    "node": "J_Bip_R_LowerLeg"
+   },
+   {
+    "bone": "rightMiddleDistal",
+    "node": "J_Bip_R_Middle3"
+   },
+   {
+    "bone": "rightMiddleIntermediate",
+    "node": "J_Bip_R_Middle2"
+   },
+   {
+    "bone": "rightMiddleProximal",
+    "node": "J_Bip_R_Middle1"
+   },
+   {
+    "bone": "rightRingDistal",
+    "node": "J_Bip_R_Ring3"
+   },
+   {
+    "bone": "rightRingIntermediate",
+    "node": "J_Bip_R_Ring2"
+   },
+   {
+    "bone": "rightRingProximal",
+    "node": "J_Bip_R_Ring1"
+   },
+   {
+    "bone": "rightShoulder",
+    "node": "J_Bip_R_Shoulder"
+   },
+   {
+    "bone": "rightThumbDistal",
+    "node": "J_Bip_R_Thumb3"
+   },
+   {
+    "bone": "rightThumbMetacarpal",
+    "node": "J_Bip_R_Thumb1"
+   },
+   {
+    "bone": "rightThumbProximal",
+    "node": "J_Bip_R_Thumb2"
+   },
+   {
+    "bone": "rightToes",
+    "node": "J_Bip_R_ToeBase"
+   },
+   {
+    "bone": "rightUpperArm",
+    "node": "J_Bip_R_UpperArm"
+   },
+   {
+    "bone": "rightUpperLeg",
+    "node": "J_Bip_R_UpperLeg"
+   },
+   {
+    "bone": "spine",
+    "node": "J_Bip_C_Spine"
+   },
+   {
+    "bone": "upperChest",
+    "node": "J_Bip_C_UpperChest"
+   }
+  ]
+ },
+ "Female_Adult_01_facial.fbx": {
+  "format": "fbx",
+  "bones": [
+   "Bip01",
+   "Bip01_Pelvis",
+   "Bip01_Spine",
+   "Bip01_Spine1",
+   "Bip01_Spine2",
+   "Bip01_Neck",
+   "Bip01_Head",
+   "Bip01_REye",
+   "Bip01_LEye",
+   "Bip01_MJaw",
+   "Bip01_MBottomLip",
+   "Bip01_MTongue",
+   "Bip01_LMouthBottom",
+   "Bip01_RMouthBottom",
+   "Bip01_RMasseter",
+   "Bip01_LMasseter",
+   "Bip01_MUpperLip",
+   "Bip01_RCaninus",
+   "Bip01_LCaninus",
+   "Bip01_REyeBlinkBottom",
+   "Bip01_LEyeBlinkBottom",
+   "Bip01_RUpperlip",
+   "Bip01_LUpperlip",
+   "Bip01_RMouthCorner",
+   "Bip01_LMouthCorner",
+   "Bip01_RCheek",
+   "Bip01_LCheek",
+   "Bip01_REyeBlinkTop",
+   "Bip01_LEyeBlinkTop",
+   "Bip01_RInnerEyebrow",
+   "Bip01_LInnerEyebrow",
+   "Bip01_MMiddleEyebrow",
+   "Bip01_ROuterEyebrow",
+   "Bip01_LOuterEyebrow",
+   "Bip01_MNose",
+   "Bip01_L_Clavicle",
+   "Bip01_L_UpperArm",
+   "Bip01_L_Forearm",
+   "Bip01_L_Hand",
+   "Bip01_L_Finger0",
+   "Bip01_L_Finger01",
+   "Bip01_L_Finger02",
+   "Bip01_L_Finger1",
+   "Bip01_L_Finger11",
+   "Bip01_L_Finger12",
+   "Bip01_L_Finger2",
+   "Bip01_L_Finger21",
+   "Bip01_L_Finger22",
+   "Bip01_L_Finger3",
+   "Bip01_L_Finger31",
+   "Bip01_L_Finger32",
+   "Bip01_L_Finger4",
+   "Bip01_L_Finger41",
+   "Bip01_L_Finger42",
+   "Bip01_R_Clavicle",
+   "Bip01_R_UpperArm",
+   "Bip01_R_Forearm",
+   "Bip01_R_Hand",
+   "Bip01_R_Finger0",
+   "Bip01_R_Finger01",
+   "Bip01_R_Finger02",
+   "Bip01_R_Finger1",
+   "Bip01_R_Finger11",
+   "Bip01_R_Finger12",
+   "Bip01_R_Finger2",
+   "Bip01_R_Finger21",
+   "Bip01_R_Finger22",
+   "Bip01_R_Finger3",
+   "Bip01_R_Finger31",
+   "Bip01_R_Finger32",
+   "Bip01_R_Finger4",
+   "Bip01_R_Finger41",
+   "Bip01_R_Finger42",
+   "Bip01_L_Thigh",
+   "Bip01_L_Calf",
+   "Bip01_L_Foot",
+   "Bip01_L_Toe0",
+   "Bip01_R_Thigh",
+   "Bip01_R_Calf",
+   "Bip01_R_Foot",
+   "Bip01_R_Toe0"
+  ],
+  "nodes": [
+   "Bip01",
+   "Bip01_Pelvis",
+   "Bip01_Spine",
+   "Bip01_Spine1",
+   "Bip01_Spine2",
+   "Bip01_Neck",
+   "Bip01_Head",
+   "Bip01_REye",
+   "Bip01_LEye",
+   "Bip01_MJaw",
+   "Bip01_MBottomLip",
+   "Bip01_MTongue",
+   "Bip01_LMouthBottom",
+   "Bip01_RMouthBottom",
+   "Bip01_RMasseter",
+   "Bip01_LMasseter",
+   "Bip01_MUpperLip",
+   "Bip01_RCaninus",
+   "Bip01_LCaninus",
+   "Bip01_REyeBlinkBottom",
+   "Bip01_LEyeBlinkBottom",
+   "Bip01_RUpperlip",
+   "Bip01_LUpperlip",
+   "Bip01_RMouthCorner",
+   "Bip01_LMouthCorner",
+   "Bip01_RCheek",
+   "Bip01_LCheek",
+   "Bip01_REyeBlinkTop",
+   "Bip01_LEyeBlinkTop",
+   "Bip01_RInnerEyebrow",
+   "Bip01_LInnerEyebrow",
+   "Bip01_MMiddleEyebrow",
+   "Bip01_ROuterEyebrow",
+   "Bip01_LOuterEyebrow",
+   "Bip01_MNose",
+   "Bip01_L_Clavicle",
+   "Bip01_L_UpperArm",
+   "Bip01_L_Forearm",
+   "Bip01_L_Hand",
+   "Bip01_L_Finger0",
+   "Bip01_L_Finger01",
+   "Bip01_L_Finger02",
+   "Bip01_L_Finger1",
+   "Bip01_L_Finger11",
+   "Bip01_L_Finger12",
+   "Bip01_L_Finger2",
+   "Bip01_L_Finger21",
+   "Bip01_L_Finger22",
+   "Bip01_L_Finger3",
+   "Bip01_L_Finger31",
+   "Bip01_L_Finger32",
+   "Bip01_L_Finger4",
+   "Bip01_L_Finger41",
+   "Bip01_L_Finger42",
+   "Bip01_R_Clavicle",
+   "Bip01_R_UpperArm",
+   "Bip01_R_Forearm",
+   "Bip01_R_Hand",
+   "Bip01_R_Finger0",
+   "Bip01_R_Finger01",
+   "Bip01_R_Finger02",
+   "Bip01_R_Finger1",
+   "Bip01_R_Finger11",
+   "Bip01_R_Finger12",
+   "Bip01_R_Finger2",
+   "Bip01_R_Finger21",
+   "Bip01_R_Finger22",
+   "Bip01_R_Finger3",
+   "Bip01_R_Finger31",
+   "Bip01_R_Finger32",
+   "Bip01_R_Finger4",
+   "Bip01_R_Finger41",
+   "Bip01_R_Finger42",
+   "Bip01_L_Thigh",
+   "Bip01_L_Calf",
+   "Bip01_L_Foot",
+   "Bip01_L_Toe0",
+   "Bip01_R_Thigh",
+   "Bip01_R_Calf",
+   "Bip01_R_Foot",
+   "Bip01_R_Toe0",
+   "f001_hipoly_81_bones_opacity"
+  ],
+  "morphs": [
+   "blendShape1.AA_VI_00_Sil",
+   "blendShape1.AA_VI_01_PP",
+   "blendShape1.AA_VI_02_FF",
+   "blendShape1.AA_VI_03_TH",
+   "blendShape1.AA_VI_04_DD",
+   "blendShape1.AA_VI_05_KK",
+   "blendShape1.AA_VI_06_CH",
+   "blendShape1.AA_VI_07_SS",
+   "blendShape1.AA_VI_08_nn",
+   "blendShape1.AA_VI_09_RR",
+   "blendShape1.AA_VI_10_aa",
+   "blendShape1.AA_VI_11_E",
+   "blendShape1.AA_VI_12_I",
+   "blendShape1.AA_VI_13_O",
+   "blendShape1.AA_VI_14_U",
+   "blendShape1.AK_01_BrowDownLeft",
+   "blendShape1.AK_02_BrowDownRight",
+   "blendShape1.AK_03_BrowInnerUp",
+   "blendShape1.AK_04_BrowOuterUpLeft",
+   "blendShape1.AK_05_BrowOuterUpRight",
+   "blendShape1.AK_06_CheekPuff",
+   "blendShape1.AK_07_CheekSquintLeft",
+   "blendShape1.AK_08_CheekSquintRight",
+   "blendShape1.AK_09_EyeBlinkLeft",
+   "blendShape1.AK_10_EyeBlinkRight",
+   "blendShape1.AK_11_EyeLookDownLeft",
+   "blendShape1.AK_12_EyeLookDownRight",
+   "blendShape1.AK_13_EyeLookInLeft",
+   "blendShape1.AK_14_EyeLookInRight",
+   "blendShape1.AK_15_EyeLookOutLeft",
+   "blendShape1.AK_16_EyeLookOutRight",
+   "blendShape1.AK_17_EyeLookUpLeft",
+   "blendShape1.AK_18_EyeLookUpRight",
+   "blendShape1.AK_19_EyeSquintLeft",
+   "blendShape1.AK_20_EyeSquintRight",
+   "blendShape1.AK_21_EyeWideLeft",
+   "blendShape1.AK_22_EyeWideRight",
+   "blendShape1.AK_23_JawForward",
+   "blendShape1.AK_24_JawLeft",
+   "blendShape1.AK_25_JawOpen",
+   "blendShape1.AK_26_JawRight",
+   "blendShape1.AK_27_MouthClose",
+   "blendShape1.AK_28_MouthDimpleLeft",
+   "blendShape1.AK_29_MouthDimpleRight",
+   "blendShape1.AK_30_MouthFrownLeft",
+   "blendShape1.AK_31_MouthFrownRight",
+   "blendShape1.AK_32_MouthFunnel",
+   "blendShape1.AK_33_MouthLeft",
+   "blendShape1.AK_34_MouthLowerDownLeft",
+   "blendShape1.AK_35_MouthLowerDownRight",
+   "blendShape1.AK_36_MouthPressLeft",
+   "blendShape1.AK_37_MouthPressRight",
+   "blendShape1.AK_38_MouthPucker",
+   "blendShape1.AK_39_MouthRight",
+   "blendShape1.AK_40_MouthRollLower",
+   "blendShape1.AK_41_MouthRollUpper",
+   "blendShape1.AK_42_MouthShrugLower",
+   "blendShape1.AK_43_MouthShrugUpper",
+   "blendShape1.AK_44_MouthSmileLeft",
+   "blendShape1.AK_45_MouthSmileRight",
+   "blendShape1.AK_46_MouthStretchLeft",
+   "blendShape1.AK_47_MouthStretchRight",
+   "blendShape1.AK_48_MouthUpperUpLeft",
+   "blendShape1.AK_49_MouthUpperUpRight",
+   "blendShape1.AK_50_NoseSneerLeft",
+   "blendShape1.AK_51_NoseSneerRight",
+   "blendShape1.AK_52_TongueOut",
+   "blendShape1.AU_01_InnerBrowRaiser",
+   "blendShape1.AU_02_L_OuterBrowRaiser",
+   "blendShape1.AU_02_OuterBrowRaiser",
+   "blendShape1.AU_02_R_OuterBrowRaiser",
+   "blendShape1.AU_04_BrowLowerer",
+   "blendShape1.AU_05_L_UpperLidRaiser",
+   "blendShape1.AU_05_R_UpperLidRaiser",
+   "blendShape1.AU_05_UpperLidRaiser",
+   "blendShape1.AU_06_CheekRaiser",
+   "blendShape1.AU_06_L_CheekRaiser",
+   "blendShape1.AU_06_R_CheekRaiser",
+   "blendShape1.AU_07_LidTightener",
+   "blendShape1.AU_09_NoseWrinkler",
+   "blendShape1.AU_10_UpperLipRaiser",
+   "blendShape1.AU_11_NasolabialDeepener",
+   "blendShape1.AU_12_LipCornerPuller",
+   "blendShape1.AU_12_L_LipCornerPuller",
+   "blendShape1.AU_12_R_LipCornerPuller",
+   "blendShape1.AU_13_CheekPuffer",
+   "blendShape1.AU_13_L_CheekPuffer",
+   "blendShape1.AU_13_R_CheekPuffer",
+   "blendShape1.AU_14_Dimpler",
+   "blendShape1.AU_15_LipCornerDepressor",
+   "blendShape1.AU_16_LowerLipDepressor",
+   "blendShape1.AU_17_ChinRaiser",
+   "blendShape1.AU_18_LipPuckerer",
+   "blendShape1.AU_20_LipStretcher",
+   "blendShape1.AU_22_LipFunneler",
+   "blendShape1.AU_23_LipTightener",
+   "blendShape1.AU_24_LipPressor",
+   "blendShape1.AU_25_LipsPart",
+   "blendShape1.AU_26_JawDrop",
+   "blendShape1.AU_27_MouthStretch",
+   "blendShape1.AU_28_LipSuck",
+   "blendShape1.AU_41_LidDroop",
+   "blendShape1.AU_42_L_Slit",
+   "blendShape1.AU_42_R_Slit",
+   "blendShape1.AU_42_Slit",
+   "blendShape1.AU_43_L_EyeClosed",
+   "blendShape1.AU_43_R_EyeClosed",
+   "blendShape1.AU_44_L_Squint",
+   "blendShape1.AU_44_R_Squint",
+   "blendShape1.AU_44_Squint",
+   "blendShape1.AU_45_Blink",
+   "blendShape1.AU_61_EyesTurnLeft",
+   "blendShape1.AU_62_EyesTurnRight",
+   "blendShape1.AU_63_EyesUp",
+   "blendShape1.AU_64_EyesDown",
+   "blendShape1.HB_01_L_Jaw",
+   "blendShape1.HB_01_R_Jaw",
+   "blendShape1.HB_02_JawIn",
+   "blendShape1.HB_03_JawOut",
+   "blendShape1.HB_04_L_MouthBite",
+   "blendShape1.HB_04_R_MouthBite",
+   "blendShape1.HB_05_MouthDeflated",
+   "blendShape1.HB_06_MouthInflated",
+   "blendShape1.HB_07_MouthSmile",
+   "blendShape1.HB_08_TongueOut",
+   "blendShape1.HB_09_TongueIn",
+   "blendShape1.HB_10_L_Tongue",
+   "blendShape1.HB_10_R_Tongue",
+   "blendShape1.HB_11_TongueDown",
+   "blendShape1.HB_12_TongueUp",
+   "blendShape1.HB_13_NosetrilDeflated",
+   "blendShape1.HB_14_NosetrilInflated",
+   "blendShape1.SR_01_Cheek_Puff_Left",
+   "blendShape1.SR_02_Cheek_Puff_Right",
+   "blendShape1.SR_03_Cheek_Suck",
+   "blendShape1.SR_04_Eye_Frown",
+   "blendShape1.SR_05_Eye_Left_Blink",
+   "blendShape1.SR_06_Eye_Left_Down",
+   "blendShape1.SR_07_Eye_Left_Left",
+   "blendShape1.SR_08_Eye_Left_Right",
+   "blendShape1.SR_09_Eye_Left_squeeze",
+   "blendShape1.SR_10_Eye_Left_Up",
+   "blendShape1.SR_11_Eye_Left_Wide",
+   "blendShape1.SR_12_Eye_Right_Blink",
+   "blendShape1.SR_13_Eye_Right_Down",
+   "blendShape1.SR_14_Eye_Right_Left",
+   "blendShape1.SR_15_Eye_Right_Right",
+   "blendShape1.SR_16_Eye_Right_squeeze",
+   "blendShape1.SR_17_Eye_Right_Up",
+   "blendShape1.SR_18_Eye_Right_Wide",
+   "blendShape1.SR_19_Jaw_Forward",
+   "blendShape1.SR_20_Jaw_Left",
+   "blendShape1.SR_21_Jaw_Open",
+   "blendShape1.SR_22_Jaw_Right",
+   "blendShape1.SR_23_Mouth_Ape_Shape",
+   "blendShape1.SR_24_Mouth_Lower_DownLeft",
+   "blendShape1.SR_25_Mouth_Lower_DownRight",
+   "blendShape1.SR_26_Mouth_Lower_Inside",
+   "blendShape1.SR_27_Mouth_Lower_Left",
+   "blendShape1.SR_28_Mouth_Lower_Overlay",
+   "blendShape1.SR_29_Mouth_Lower_Overturn",
+   "blendShape1.SR_30_Mouth_Lower_Right",
+   "blendShape1.SR_31_Mouth_Pout",
+   "blendShape1.SR_32_Mouth_Sad_Left",
+   "blendShape1.SR_33_Mouth_Sad_Right",
+   "blendShape1.SR_34_Mouth_Smile_Left",
+   "blendShape1.SR_35_Mouth_Smile_Right",
+   "blendShape1.SR_36_Mouth_Upper_Inside",
+   "blendShape1.SR_37_Mouth_Upper_Left",
+   "blendShape1.SR_38_Mouth_Upper_Overturn",
+   "blendShape1.SR_39_Mouth_Upper_Right",
+   "blendShape1.SR_40_Mouth_Upper_UpLeft",
+   "blendShape1.SR_41_Mouth_Upper_UpRight",
+   "blendShape1.SR_42_Tongue_LongStep1",
+   "blendShape1._Neutral"
+  ],
+  "clips": [
+   {
+    "name": "Take 001",
+    "duration": 0.033
+   }
+  ],
+  "vrmExpressions": [],
+  "bonesOriginal": [
+   "Bip01",
+   "Bip01 Pelvis",
+   "Bip01 Spine",
+   "Bip01 Spine1",
+   "Bip01 Spine2",
+   "Bip01 Neck",
+   "Bip01 Head",
+   "Bip01 REye",
+   "Bip01 LEye",
+   "Bip01 MJaw",
+   "Bip01 MBottomLip",
+   "Bip01 MTongue",
+   "Bip01 LMouthBottom",
+   "Bip01 RMouthBottom",
+   "Bip01 RMasseter",
+   "Bip01 LMasseter",
+   "Bip01 MUpperLip",
+   "Bip01 RCaninus",
+   "Bip01 LCaninus",
+   "Bip01 REyeBlinkBottom",
+   "Bip01 LEyeBlinkBottom",
+   "Bip01 RUpperlip",
+   "Bip01 LUpperlip",
+   "Bip01 RMouthCorner",
+   "Bip01 LMouthCorner",
+   "Bip01 RCheek",
+   "Bip01 LCheek",
+   "Bip01 REyeBlinkTop",
+   "Bip01 LEyeBlinkTop",
+   "Bip01 RInnerEyebrow",
+   "Bip01 LInnerEyebrow",
+   "Bip01 MMiddleEyebrow",
+   "Bip01 ROuterEyebrow",
+   "Bip01 LOuterEyebrow",
+   "Bip01 MNose",
+   "Bip01 L Clavicle",
+   "Bip01 L UpperArm",
+   "Bip01 L Forearm",
+   "Bip01 L Hand",
+   "Bip01 L Finger0",
+   "Bip01 L Finger01",
+   "Bip01 L Finger02",
+   "Bip01 L Finger1",
+   "Bip01 L Finger11",
+   "Bip01 L Finger12",
+   "Bip01 L Finger2",
+   "Bip01 L Finger21",
+   "Bip01 L Finger22",
+   "Bip01 L Finger3",
+   "Bip01 L Finger31",
+   "Bip01 L Finger32",
+   "Bip01 L Finger4",
+   "Bip01 L Finger41",
+   "Bip01 L Finger42",
+   "Bip01 R Clavicle",
+   "Bip01 R UpperArm",
+   "Bip01 R Forearm",
+   "Bip01 R Hand",
+   "Bip01 R Finger0",
+   "Bip01 R Finger01",
+   "Bip01 R Finger02",
+   "Bip01 R Finger1",
+   "Bip01 R Finger11",
+   "Bip01 R Finger12",
+   "Bip01 R Finger2",
+   "Bip01 R Finger21",
+   "Bip01 R Finger22",
+   "Bip01 R Finger3",
+   "Bip01 R Finger31",
+   "Bip01 R Finger32",
+   "Bip01 R Finger4",
+   "Bip01 R Finger41",
+   "Bip01 R Finger42",
+   "Bip01 L Thigh",
+   "Bip01 L Calf",
+   "Bip01 L Foot",
+   "Bip01 L Toe0",
+   "Bip01 R Thigh",
+   "Bip01 R Calf",
+   "Bip01 R Foot",
+   "Bip01 R Toe0"
+  ]
+ }
+}

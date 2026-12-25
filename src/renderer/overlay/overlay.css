@@ -1,0 +1,219 @@
+@import '@fontsource-variable/figtree/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '../common/tokens.css';
+
+/* The desktop must always show through, so nothing, inline styles included, may paint the page. */
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent !important; }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#ui { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---- speech bubble --------------------------------------------------------------------- */
+.bubble {
+  --b-top: rgba(255, 254, 251, 0.965);
+  --b-bot: rgba(247, 241, 233, 0.965);
+  --b-line: rgba(42, 32, 38, 0.09);
+  --b-hi: rgba(255, 255, 255, 0.95);
+  --b-shadow: 0 1px 1px rgba(46, 30, 22, 0.1), 0 6px 14px rgba(46, 30, 22, 0.12), 0 22px 46px rgba(46, 30, 22, 0.2);
+  position: absolute;
+  width: 368px;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(10px) scale(0.86);
+  transform-origin: var(--origin-x, 100%) 100%;
+  transition: opacity 0.2s var(--ease-out), transform 0.42s var(--ease-spring);
+  will-change: transform, opacity;
+}
+.bubble[data-theme='dark'] {
+  --b-top: rgba(50, 41, 56, 0.965);
+  --b-bot: rgba(31, 25, 35, 0.965);
+  --b-line: rgba(255, 255, 255, 0.11);
+  --b-hi: rgba(255, 255, 255, 0.16);
+  --b-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 8px 18px rgba(0, 0, 0, 0.3), 0 26px 52px rgba(0, 0, 0, 0.42);
+}
+.bubble.is-open { opacity: 1; transform: none; }
+.bubble.is-closing { opacity: 0; transform: translateY(6px) scale(0.94); transition: opacity 0.18s ease-in, transform 0.2s ease-in; }
+.bubble.is-shaking .bubble-card { animation: bubble-shake 0.5s linear; }
+.bubble.is-shaking-hard .bubble-card { animation: bubble-shake 0.7s linear; animation-iteration-count: 2; }
+@keyframes bubble-shake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  12% { transform: translate(-5px, 1px) rotate(-1deg); }
+  25% { transform: translate(5px, -1px) rotate(1deg); }
+  38% { transform: translate(-4px, 0) rotate(-0.8deg); }
+  52% { transform: translate(4px, 1px) rotate(0.8deg); }
+  66% { transform: translate(-2px, 0) rotate(-0.4deg); }
+  82% { transform: translate(2px, 0) rotate(0.3deg); }
+}
+
+.bubble-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 18px 18px 16px 18px;
+  background: linear-gradient(180deg, var(--b-top), var(--b-bot));
+  border: 1px solid var(--b-line);
+  box-shadow: inset 0 1px 0 var(--b-hi), var(--b-shadow);
+  color: var(--ink);
+}
+.bubble-tail {
+  position: absolute;
+  bottom: 26px;
+  width: 18px; height: 18px;
+  background: var(--b-bot);
+  border: 1px solid var(--b-line);
+  border-left: none; border-bottom: none;
+  border-top-right-radius: 5px;
+  transform: rotate(45deg);
+  right: -8px;
+  box-shadow: 6px -6px 12px rgba(46, 30, 22, 0.06);
+}
+.bubble[data-side='left'] .bubble-tail { right: auto; left: -8px; transform: rotate(225deg); }
+
+.bubble-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: transparent; color: var(--ink-3);
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.bubble-close:hover { background: var(--surface-3); color: var(--ink); }
+.bubble-close:active { transform: scale(0.92); }
+.bubble-close::after { content: ''; position: absolute; inset: -6px; }
+
+.bubble-view { display: none; }
+.bubble[data-view='ask'] .view-ask,
+.bubble[data-view='reply'] .view-reply,
+.bubble[data-view='break'] .view-break { display: block; animation: view-in 0.32s var(--ease-out); }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.bubble-head { display: flex; align-items: center; gap: 13px; padding-right: 30px; }
+.bubble-icon {
+  flex: none; width: 46px; height: 46px; border-radius: 15px;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px rgba(229, 93, 56, 0.12);
+}
+.bubble-icon.good { background: var(--good-soft); color: var(--good); box-shadow: none; }
+.bubble-icon.grump { background: var(--danger-soft); color: var(--danger); box-shadow: none; }
+.bubble-icon.calm { background: var(--surface-3); color: var(--ink-2); box-shadow: none; }
+.bubble-kicker {
+  font-size: 11.5px; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 1px;
+}
+.bubble-kicker:empty { display: none; }
+.bubble-title {
+  margin: 0; font-family: var(--font-display); font-weight: 640; font-size: 21px; line-height: 1.16;
+  letter-spacing: -0.012em; color: var(--ink);
+}
+.bubble-text { margin: 11px 2px 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.bubble-text:empty { display: none; }
+
+.bubble-actions { display: flex; gap: 8px; margin-top: 15px; position: relative; }
+.btn {
+  position: relative;
+  height: 42px; padding: 0 14px; border-radius: 13px; border: 1px solid transparent;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  font-weight: 620; font-size: 14px; white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, transform 0.08s, box-shadow 0.15s, color 0.15s;
+}
+.btn:active { transform: translateY(1px) scale(0.985); }
+.btn-primary {
+  flex: 1.25; color: var(--accent-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 92%, white), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(150, 50, 20, 0.3), 0 5px 14px rgba(229, 93, 56, 0.28);
+}
+.btn-primary:hover { background: linear-gradient(180deg, var(--accent), var(--accent-hover)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(150, 50, 20, 0.3), 0 7px 18px rgba(229, 93, 56, 0.36); }
+.btn-primary:active { background: var(--accent-press); }
+.btn-quiet { flex: 1; background: transparent; border-color: var(--line-strong); color: var(--ink); }
+.btn-quiet:hover { background: var(--surface-3); border-color: transparent; }
+.btn-ghost { background: transparent; color: var(--ink-2); height: 34px; padding: 0 12px; font-weight: 580; font-size: 13px; }
+.btn-ghost:hover { background: var(--surface-3); color: var(--ink); }
+.btn-snooze { flex: 0.95; padding: 0 10px 0 12px; gap: 6px; }
+.btn-snooze .caret { margin-left: 1px; opacity: 0.6; }
+
+.snooze-menu {
+  position: absolute; right: 0; bottom: 50px; z-index: 5;
+  display: none; padding: 5px; gap: 3px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+}
+.snooze-menu.is-open { display: flex; animation: view-in 0.16s var(--ease-out); }
+.snooze-menu button {
+  height: 34px; min-width: 62px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent;
+  font-weight: 600; font-size: 13px; color: var(--ink);
+}
+.snooze-menu button:hover { background: var(--accent-soft); color: var(--accent-text); }
+
+/* ---- reply view ------------------------------------------------------------------------ */
+.reply-line { margin: 0; font-family: var(--font-display); font-weight: 620; font-size: 19px; line-height: 1.22; letter-spacing: -0.01em; }
+.reply-follow { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.reply-follow:empty { display: none; }
+.chips { display: flex; gap: 8px; margin-top: 14px; }
+.chips:empty { display: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px 0 9px; border-radius: 999px;
+  font-weight: 650; font-size: 13px; font-variant-numeric: tabular-nums;
+  background: var(--surface-3); color: var(--ink);
+  animation: chip-in 0.5s var(--ease-spring) both;
+}
+.chip:nth-child(2) { animation-delay: 0.12s; }
+.chip.points { background: var(--warn-soft); color: var(--warn); }
+.chip.streak { background: var(--accent-soft); color: var(--accent-text); }
+.chip.total { color: var(--ink-2); }
+@keyframes chip-in { from { opacity: 0; transform: translateY(8px) scale(0.8); } to { opacity: 1; transform: none; } }
+
+/* ---- break view ------------------------------------------------------------------------ */
+.break-row { display: flex; align-items: center; gap: 16px; }
+.ring { position: relative; flex: none; width: 78px; height: 78px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: var(--surface-3); }
+.ring .bar { stroke: var(--good); transition: stroke-dashoffset 0.25s linear; }
+.ring-num {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 640; font-size: 25px; font-variant-numeric: tabular-nums;
+}
+.break-title { margin: 0; font-family: var(--font-display); font-weight: 640; font-size: 19px; letter-spacing: -0.01em; }
+.break-text { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.break-skip { margin-top: 8px; margin-left: -12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .bubble.is-closing { transition: opacity 0.15s linear; transform: none; }
+  .bubble.is-shaking .bubble-card, .bubble.is-shaking-hard .bubble-card, .chip, .bubble-view { animation: none !important; }
+}
+body.reduced-motion .bubble, body.reduced-motion .bubble.is-closing { transition: opacity 0.15s linear; transform: none; }
+body.reduced-motion .bubble-card, body.reduced-motion .chip, body.reduced-motion .bubble-view { animation: none !important; }
+
+/* ---- anger ladder extras --------------------------------------------------------------- */
+.bubble.is-stay .bubble-close, .bubble.is-stay .btn-snooze, .bubble.is-stay .snooze-menu { display: none; }
+.btn kbd { font: 600 10.5px/1 inherit; letter-spacing: 0.02em; opacity: 0.62; margin-left: 2px; padding: 3px 5px; border-radius: 5px; background: color-mix(in srgb, currentColor 13%, transparent); }
+.btn kbd:empty { display: none; }
+.chip.meter { gap: 7px; background: var(--danger-soft); color: var(--danger); }
+.chip.meter .dots { display: inline-flex; gap: 3px; }
+.chip.meter .dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.22; }
+.chip.meter .dots i.on { opacity: 1; }
+.chip.badge { background: linear-gradient(135deg, #ffe7a8, #ffc978); color: #6a4300; }
+
+/* Soft red glow from the screen corner the character stands in (levels 5 and 6). It fades slowly and never flashes. */
+#edge { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; z-index: 0;
+  background: radial-gradient(ellipse 78% 82% at 100% 100%, rgba(255, 58, 36, 0.34), rgba(255, 58, 36, 0.12) 42%, transparent 70%); }
+#edge[data-side='left'] { background: radial-gradient(ellipse 78% 82% at 0% 100%, rgba(255, 58, 36, 0.34), rgba(255, 58, 36, 0.12) 42%, transparent 70%); }
+#edge[data-level='5'] { opacity: 0.6; }
+#edge[data-level='6'] { opacity: 1; animation: edge-breathe 4.2s ease-in-out infinite; }
+@keyframes edge-breathe { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+body.reduced-motion #edge { animation: none; }
+#stage, #ui { z-index: 1; }
+
+/* ---- small click-through view used while a game is running ------------------------------- */
+body.is-compact .bubble { width: 322px; pointer-events: none; }
+body.is-compact .bubble-card { padding: 12px 12px 11px; border-radius: 17px; }
+body.is-compact .bubble-head { gap: 9px; padding-right: 0; }
+body.is-compact .bubble-icon { width: 34px; height: 34px; border-radius: 11px; }
+body.is-compact .bubble-icon svg { width: 19px; height: 19px; }
+body.is-compact .bubble-kicker { font-size: 9.5px; }
+body.is-compact .bubble-title { font-size: 16px; }
+body.is-compact .bubble-actions { flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+body.is-compact .btn { height: 30px; padding: 0 9px; font-size: 12px; border-radius: 10px; flex: 1 1 auto; gap: 5px; }
+body.is-compact .btn > svg { display: none; }
+body.is-compact .btn kbd { font-size: 9.5px; padding: 2px 4px; margin-left: auto; }
+body.is-compact .reply-line { font-size: 14px; }
+body.is-compact .reply-follow { font-size: 11.5px; }
+body.is-compact .bubble-tail { bottom: 18px; }
+body.is-compact .bubble-close, body.is-compact .caret, body.is-compact .snooze-menu, body.is-compact .bubble-text { display: none; }

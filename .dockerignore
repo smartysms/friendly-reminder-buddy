@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+dist-*
+release
+character-staging
+docs
+*.log
+.env
+.env.*

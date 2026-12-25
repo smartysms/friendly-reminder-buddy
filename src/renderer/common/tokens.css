@@ -1,0 +1,87 @@
+/* Shared type and colour system for the overlay bubble and the settings window. */
+:root {
+  --font-text: 'Figtree Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.2, 1.35, 0.32, 1);
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+}
+
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --bg: #f6f1ea;
+  --bg-2: #efe8de;
+  --surface: #fffdf9;
+  --surface-2: #f4eee5;
+  --surface-3: #ebe3d8;
+  --ink: #2a2026;
+  --ink-2: #5a4e57;
+  --ink-3: #8b7e88;
+  --line: rgba(42, 32, 38, 0.1);
+  --line-strong: rgba(42, 32, 38, 0.18);
+  --accent: #e55d38;
+  --accent-hover: #d95130;
+  --accent-press: #c94727;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe4da;
+  --accent-text: #c2431f;
+  --good: #2f8f55;
+  --good-soft: #dff1e4;
+  --warn: #b97316;
+  --warn-soft: #fbedd3;
+  --danger: #cf3d2b;
+  --danger-soft: #fbe1dc;
+  --focus: #2f6fe0;
+  --shadow-1: 0 1px 2px rgba(60, 40, 30, 0.08), 0 2px 8px rgba(60, 40, 30, 0.06);
+  --shadow-2: 0 2px 4px rgba(60, 40, 30, 0.08), 0 12px 32px rgba(60, 40, 30, 0.12);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #17131a;
+  --bg-2: #1c1720;
+  --surface: #221c27;
+  --surface-2: #2a2330;
+  --surface-3: #342c3b;
+  --ink: #f4edf3;
+  --ink-2: #bdb0bc;
+  --ink-3: #8c7f8c;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.17);
+  --accent: #f0714b;
+  --accent-hover: #f5835f;
+  --accent-press: #e2603a;
+  --accent-ink: #1d1115;
+  --accent-soft: rgba(240, 113, 75, 0.16);
+  --accent-text: #ff9a78;
+  --good: #63c98a;
+  --good-soft: rgba(99, 201, 138, 0.15);
+  --warn: #e9b05a;
+  --warn-soft: rgba(233, 176, 90, 0.15);
+  --danger: #ff7a66;
+  --danger-soft: rgba(255, 122, 102, 0.15);
+  --focus: #8db4ff;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 14px 36px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'cv11';
+  user-select: none;
+  cursor: default;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.ic { display: block; flex: none; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

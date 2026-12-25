@@ -1,0 +1,90 @@
+{
+  "name": "reminder-buddy",
+  "productName": "Reminder Buddy",
+  "version": "1.0.0",
+  "description": "A 3D desktop companion that walks in to remind you to rest, drink, eat and stretch.",
+  "author": "Reminder Buddy",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "postinstall": "node scripts/ensure-electron.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && electron .",
+    "remind": "node scripts/build.mjs && electron . --test-reminder",
+    "test": "node --test \"test/*.test.js\"",
+    "dist:win": "node scripts/build.mjs --minify && node scripts/smoke.mjs && node scripts/make-credits.mjs && electron-builder --win portable",
+    "dist:mac": "node scripts/build.mjs --minify && node scripts/smoke.mjs && node scripts/make-credits.mjs && electron-builder --mac",
+    "icons": "electron scripts/make-icons.mjs",
+    "credits": "node scripts/make-credits.mjs",
+    "dist:dir": "node scripts/build.mjs --minify && node scripts/smoke.mjs && node scripts/make-credits.mjs && electron-builder --win dir",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "build": {
+    "appId": "app.reminderbuddy.desktop",
+    "productName": "Reminder Buddy",
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/koffi/**",
+      "**/node_modules/@koromix/**",
+      "assets/store/**"
+    ],
+    "files": [
+      "dist/**",
+      "src/main/**",
+      "src/shared/**",
+      "src/preload/**",
+      "assets/**",
+      "CREDITS.md",
+      "README.md",
+      "package.json",
+      "!**/*.map",
+      "!**/.DS_Store",
+      "!**/Thumbs.db"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "ReminderBuddy-${version}-portable.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.healthcare-fitness",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "npmRebuild": false,
+    "publish": null,
+    "electronLanguages": [
+      "en-US"
+    ]
+  },
+  "dependencies": {
+    "koffi": "^3.5.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@pixiv/three-vrm": "^3.7.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rest break</title>
+  <link rel="stylesheet" href="blackout.css">
+</head>
+<body class="is-loading">
+  <div id="veil"></div>
+  <div id="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+  <canvas id="motes" aria-hidden="true"></canvas>
+
+  <main id="content">
+    <p id="kicker"><span id="kicker-icon"></span><span id="kicker-text"></span></p>
+    <h1 id="title"></h1>
+    <div id="ring">
+      <div class="halo"></div>
+      <svg viewBox="0 0 320 320" aria-hidden="true">
+        <defs>
+          <linearGradient id="arc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd2ad"/>
+            <stop offset="0.55" stop-color="#f3b7c4"/>
+            <stop offset="1" stop-color="#a9c9ff"/>
+          </linearGradient>
+        </defs>
+        <circle class="track" cx="160" cy="160" r="146"/>
+        <circle class="arc" id="arc-path" cx="160" cy="160" r="146" transform="rotate(-90 160 160)"/>
+      </svg>
+      <div id="count" role="timer" aria-live="off">
+        <span id="num"></span>
+        <span id="unit"></span>
+      </div>
+    </div>
+    <p id="tip"></p>
+  </main>
+
+  <div id="buddy" aria-hidden="true">
+    <div id="pool"></div>
+    <canvas id="stage"></canvas>
+  </div>
+
+  <button id="skip" type="button"><span id="skip-label">Skip</span><kbd id="skip-key">Esc</kbd></button>
+
+  <script type="module" src="blackout.js"></script>
+</body>
+</html>
