@@ -432,7 +432,7 @@ Evidence note: a 2022 study of 29 people found that 20-20-20 reminders reduced e
 4. **Away** means idle for 5 minutes, screen locked, or a gap between ticks longer than that (sleep). Nothing shows while away. On return, apply the policy in the table and wait for the minimum gap.
 5. Yes: next due = now + interval, refusals reset to 0, points and streak updated.
 6. No: ask again after 10 minutes, refusal level +1, maximum 3.
-7. Snooze (5, 10 or 15 min): no penalty. Dismiss: full interval, no anger. No answer for 60 s: the character leaves quietly and asks again in 10 minutes.
+7. Snooze (5, 10 or 15 min): no penalty. Dismiss: full interval, no anger. No answer for 2 minutes (30 to 600 s in Settings): the character leaves quietly and asks again in 10 minutes.
 8. Fullscreen, pause and Do Not Disturb hold reminders and never drop them. Optional active hours.
 9. Editing an interval reschedules from now. Disabling removes it from the queue.
 10. Clock changes: if time jumps backward, or a due time is further ahead than one interval, recompute.

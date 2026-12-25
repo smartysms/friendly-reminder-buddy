@@ -8,7 +8,7 @@ import { STAGE, COMPACT, COMPACT_SCALE, fitStage, compactRect } from '../shared/
 
 export { STAGE, COMPACT, COMPACT_SCALE, fitStage };
 const CURSOR_HZ = 30;
-const IDLE_DESTROY_MS = 15 * 1000;     // the 3D stage holds a few hundred MB, so it does not wait for the next reminder
+const IDLE_DESTROY_MS = 15 * 1000;     // a page created only to play a sound goes after this long (it holds a few hundred MB)
 const RELEASE_MS = 1000;               // time for the page to hand its graphics memory back before the window goes
 
 export class Overlay {
@@ -86,6 +86,7 @@ export class Overlay {
     this.ready = new Promise((resolve) => { this.resolveReady = resolve; });
     win.webContents.on('render-process-gone', (_e, details) => {
       console.error('[overlay] renderer gone:', details.reason);
+      if (this.win !== win) return;            // an old window on its way out, not the one in use
       this.destroy();
       this.opts.onCrashed(details.reason);
     });
@@ -99,6 +100,7 @@ export class Overlay {
       if (this.win === win) { this.win = null; this.stopCursor(); this.visible = false; }
     });
     win.loadURL(`${ORIGIN}/overlay.html`).catch((err) => {
+      if (this.win !== win) return;
       console.error('[overlay] load failed', err);
       this.opts.onCrashed('load-failed');
     });
@@ -171,18 +173,18 @@ export class Overlay {
     return { x: b.x - (this.parkX || 0), y: b.y, width: b.width, height: b.height };
   }
 
+  /**
+   * Takes the stage down. The window is thrown away, never kept for the next visit: on Windows a
+   * non-activating window that was hidden and shown again gets hover and mouse-up but no mouse-down, so
+   * every button on the second visit looked alive and did nothing.
+   */
   hide() {
+    if (!this.debugKeepOpen) { this.destroy(); return; }
     this.stopCursor();
-    const win = this.win;
-    if (win && !win.isDestroyed()) {
-      win.setIgnoreMouseEvents(true, { forward: true });
-      if (!this.debugKeepOpen) win.hide();
-    }
+    if (this.win && !this.win.isDestroyed()) this.win.setIgnoreMouseEvents(true, { forward: true });
     this.visible = false;
     this.interactive = false;
     this.compact = false;
-    clearTimeout(this.destroyTimer);
-    if (!this.debugKeepOpen) this.destroyTimer = setTimeout(() => this.destroy(), IDLE_DESTROY_MS);
   }
 
   send(channel, payload) {
@@ -225,6 +227,7 @@ export class Overlay {
     const win = this.win;
     this.win = null;
     this.visible = false;
+    this.interactive = false;
     this.compact = false;
     if (this.resolveReady) { this.resolveReady({ destroyed: true }); this.resolveReady = null; }
     if (!win || win.isDestroyed()) return;

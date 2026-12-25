@@ -104,7 +104,7 @@ test('defaults: reminders and settings match the specification', () => {
     assert.ok(/^[\x20-\x7E]+$/.test(r.title + r.message), `non-ASCII text in ${r.id}`);
   }
   assert.deepEqual(defaultSchedulerSettings(), {
-    minGapMin: 3, awayAfterMin: 5, askAgainMin: 10, timeoutAgainMin: 10, noAnswerSec: 60,
+    minGapMin: 3, awayAfterMin: 5, askAgainMin: 10, timeoutAgainMin: 10, noAnswerSec: 120,
     pointsPerYes: 10, activeHours: { enabled: false, start: '08:00', end: '22:00' },
   });
   // fresh copies every call

@@ -104,7 +104,7 @@ export function Segmented({ value, options, onChange, label, compact = false }) 
   return el;
 }
 
-export function Stepper({ value, min = 0, max = 999, step = 1, unit = '', label, onChange, width }) {
+export function Stepper({ value, min = 0, max = 999, step = 1, unit = '', label, onChange, onInvalid, width }) {
   const input = h('input', { class: 'stepper-input', type: 'text', inputmode: 'numeric', value: String(value),
     'aria-label': label || null, style: width ? `width:${width}px` : null });
   const clampV = (v) => Math.min(max, Math.max(min, Math.round(v)));
@@ -115,6 +115,7 @@ export function Stepper({ value, min = 0, max = 999, step = 1, unit = '', label,
     current = next;
     input.value = String(next);
     el.classList.remove('is-invalid');
+    if (onInvalid) onInvalid(false);
     if (changed && emit && onChange) onChange(next);
   };
   const dec = h('button', { class: 'stepper-btn', type: 'button', 'aria-label': 'Less', tabIndex: -1, html: icon('minus', 15, 2.1) });
@@ -125,6 +126,7 @@ export function Stepper({ value, min = 0, max = 999, step = 1, unit = '', label,
     const t = input.value.trim();
     const ok = /^\d{1,5}$/.test(t) && Number(t) >= min && Number(t) <= max;
     el.classList.toggle('is-invalid', !ok);
+    if (onInvalid) onInvalid(!ok);
     if (ok) { const n = Number(t); if (n !== current) { current = n; if (onChange) onChange(n); } }
   });
   input.addEventListener('blur', () => commit(Number(input.value.trim())));

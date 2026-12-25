@@ -1,6 +1,6 @@
 // Behaviour: where the buddy appears, sound, motion, timing, game mode, rest breaks, start-up.
 import { h, icon, clear, Switch, Segmented, Stepper, Slider, TimeField, Button, debounce } from '../ui.js';
-import { parseHotkey, sanitizeAppName, DEFAULT_HOTKEYS, MAX_GAME_APPS } from '../../../shared/defaults.js';
+import { parseHotkey, sanitizeAppName, DEFAULT_HOTKEYS, MAX_GAME_APPS, TIMING_LIMITS, checkTiming } from '../../../shared/defaults.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -138,20 +138,50 @@ export function createBehaviour(ctx) {
   const snooze = Segmented({ value: s.behaviour.snoozeMin, label: 'Default snooze', options: [
     { value: 5, label: '5 min' }, { value: 10, label: '10 min' }, { value: 15, label: '15 min' }
   ], onChange: (v) => { s.behaviour.snoozeMin = Number(v); change('behaviour', true); } });
-  const sched = (key, min, max, step, unit, label) => Stepper({ value: s.scheduler[key], min, max, step, unit, label, width: 44,
-    onChange: (v) => { s.scheduler[key] = v; change('scheduler'); } });
-  const minGap = sched('minGapMin', 0, 120, 1, 'min', 'Minimum gap between reminders');
-  const askAgain = sched('askAgainMin', 1, 240, 1, 'min', 'Ask again after Not now');
-  const timeoutAgain = sched('timeoutAgainMin', 1, 240, 1, 'min', 'Ask again after no answer');
-  const noAnswer = sched('noAnswerSec', 15, 600, 5, 'sec', 'Seconds to wait for an answer');
-  const awayAfter = sched('awayAfterMin', 1, 120, 1, 'min', 'Away after idle minutes');
+  const awayAfter = Stepper({ value: s.scheduler.awayAfterMin, min: 1, max: 120, step: 1, unit: 'min', label: 'Away after idle minutes', width: 44,
+    onChange: (v) => { s.scheduler.awayAfterMin = v; saveTiming(); } });
+  const timingCtl = {};
+  const timingErr = {};
+  const typedBad = {};
+  const timingWarn = h('div', { class: 'group-note', hidden: true }, h('span', { html: icon('info', 16, 1.8) }), h('span'));
+  /** Shows what is wrong next to the field; returns whether the timings may be saved. */
+  function paintTiming() {
+    const { errors, warnings } = checkTiming(s.scheduler, state.settings.reminders);
+    for (const [key, l] of Object.entries(TIMING_LIMITS)) {
+      const text = typedBad[key] ? `Use ${l.min} to ${l.max} ${l.unit}.` : (errors[key] || '');
+      timingErr[key].textContent = text;
+      timingErr[key].hidden = !text;
+    }
+    timingWarn.lastChild.textContent = warnings.join(' ');
+    timingWarn.hidden = warnings.length === 0;
+    return Object.keys(errors).length === 0;
+  }
+  function saveTiming(immediate = false) {
+    if (paintTiming()) change('scheduler', immediate);
+    else { pending.delete('scheduler'); ctx.saveState('error'); }
+  }
+  const timingRow = (key, step, unit, label, title, hint) => {
+    const l = TIMING_LIMITS[key];
+    timingErr[key] = h('div', { class: 'fld-error', role: 'alert', hidden: true });
+    timingCtl[key] = Stepper({ value: s.scheduler[key], min: l.min, max: l.max, step, unit, label, width: 44,
+      onChange: (v) => { s.scheduler[key] = v; saveTiming(); },
+      onInvalid: (bad) => { if (!!typedBad[key] !== bad) { typedBad[key] = bad; paintTiming(); } } });
+    return row(title, h('div', null, hint ? h('div', { class: 'row-hint', text: hint }) : null, timingErr[key]), timingCtl[key]);
+  };
+  const timingRows = [
+    timingRow('noAnswerSec', 5, 'sec', 'Seconds to wait for an answer', 'Wait for an answer', 'Then your buddy leaves quietly and tries later. 30 to 600 seconds.'),
+    timingRow('minGapMin', 1, 'min', 'Minimum gap between reminders', 'Gap between reminders', 'Two reminders never arrive closer together than this. Others wait their turn.'),
+    timingRow('askAgainMin', 1, 'min', 'Ask again after Not now', 'Ask again after Not now', null),
+    timingRow('timeoutAgainMin', 1, 'min', 'Ask again after no answer', 'Ask again after no answer', null)
+  ];
+  paintTiming();
 
   // ---- quiet times ----
-  const hoursStart = TimeField({ value: s.scheduler.activeHours.start, label: 'Active hours start', onChange: (v) => { if (v) { s.scheduler.activeHours.start = v; change('scheduler', true); } } });
-  const hoursEnd = TimeField({ value: s.scheduler.activeHours.end, label: 'Active hours end', onChange: (v) => { if (v) { s.scheduler.activeHours.end = v; change('scheduler', true); } } });
+  const hoursStart = TimeField({ value: s.scheduler.activeHours.start, label: 'Active hours start', onChange: (v) => { if (v) { s.scheduler.activeHours.start = v; saveTiming(true); } } });
+  const hoursEnd = TimeField({ value: s.scheduler.activeHours.end, label: 'Active hours end', onChange: (v) => { if (v) { s.scheduler.activeHours.end = v; saveTiming(true); } } });
   const hoursRange = h('div', { class: 'range' }, hoursStart, h('span', { class: 'range-to', text: 'to' }), hoursEnd);
   const hoursOn = Switch({ checked: s.scheduler.activeHours.enabled, label: 'Only during active hours',
-    onChange: (v) => { s.scheduler.activeHours.enabled = v; hoursRow.classList.toggle('is-disabled', !v); change('scheduler', true); } });
+    onChange: (v) => { s.scheduler.activeHours.enabled = v; hoursRow.classList.toggle('is-disabled', !v); saveTiming(true); } });
   const hoursRow = row('Active hours', 'Outside these hours your buddy stays away.', hoursRange);
   hoursRow.classList.toggle('is-disabled', !s.scheduler.activeHours.enabled);
 
@@ -311,11 +341,9 @@ export function createBehaviour(ctx) {
       row('Stay until I say Yes at level 6', 'At the top anger level your buddy stays on screen and only Yes sends it away. Tray Pause, Do Not Disturb and Quit still remove it at once, and clicks pass through everywhere else.', stay)),
     group('Timing',
       row('Default snooze', null, snooze),
-      row('Gap between reminders', 'Two reminders never arrive closer together than this.', minGap),
-      row('Ask again after Not now', null, askAgain),
-      row('Ask again after no answer', null, timeoutAgain),
-      row('Wait for an answer', 'Then your buddy leaves quietly and tries later.', noAnswer),
+      ...timingRows,
       row('Count me as away after', 'No mouse or keyboard for this long pauses the timers.', awayAfter)),
+    timingWarn,
     group('Game mode',
       row('During games and fullscreen apps', modeHint, mode),
       cornerRow,
@@ -337,7 +365,15 @@ export function createBehaviour(ctx) {
 
   return {
     el,
-    onHide() { stopRecording(); flush.flush(); },
+    onShow() { paintTiming(); },              // the reminders may have changed meanwhile
+    onHide() {
+      stopRecording(); flush.flush();
+      if (Object.keys(checkTiming(s.scheduler, state.settings.reminders).errors).length) {
+        s.scheduler = clone(state.settings.scheduler);        // never saved, so do not leave it on show
+        for (const [key, ctl] of Object.entries(timingCtl)) ctl.set(s.scheduler[key]);
+        awayAfter.set(s.scheduler.awayAfterMin);
+      }
+    },
     onSettings(next) {
       if (pending.size) return;           // the user is mid-change; the next save brings us in line
       const keepGame = s.game; const keepRest = s.rest; const keepStay = s.behaviour.stayAtMax;
@@ -354,9 +390,10 @@ export function createBehaviour(ctx) {
       hoursOn.set(s.scheduler.activeHours.enabled); hoursRow.classList.toggle('is-disabled', !s.scheduler.activeHours.enabled);
       if (!hoursStart.contains(document.activeElement)) hoursStart.value = s.scheduler.activeHours.start;
       if (!hoursEnd.contains(document.activeElement)) hoursEnd.value = s.scheduler.activeHours.end;
-      for (const [ctl, key] of [[minGap, 'minGapMin'], [askAgain, 'askAgainMin'], [timeoutAgain, 'timeoutAgainMin'], [noAnswer, 'noAnswerSec'], [awayAfter, 'awayAfterMin']]) {
+      for (const [key, ctl] of [...Object.entries(timingCtl), ['awayAfterMin', awayAfter]]) {
         if (document.activeElement !== ctl.input) ctl.set(s.scheduler[key]);
       }
+      paintTiming();
       if (document.activeElement !== retry.input) retry.set(s.game.retryMin);
       blackout.set(s.rest.blackout); tips.set(s.rest.tips);
       if (!recording) paintGame();

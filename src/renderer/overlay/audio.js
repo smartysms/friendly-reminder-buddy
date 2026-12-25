@@ -127,6 +127,11 @@ export class Sound {
     this.noise({ type: 'bandpass', dur: soft ? 0.7 : 0.3, gain: soft ? 0.05 : 0.09, f0: soft ? 1100 : 2400, f1: soft ? 420 : 1200, q: 0.9, attack: soft ? 0.12 : 0.01 });
   }
   steam() { this.noise({ type: 'highpass', dur: 0.45, gain: 0.07, f0: 2600, f1: 4200, q: 0.7, attack: 0.015 }); }
+  /** Water on something hot: a sharp hiss that thins out. */
+  sizzle(k = 1) {
+    this.noise({ type: 'highpass', dur: 1.5, gain: 0.075 * k, f0: 5200, f1: 2400, q: 0.5, attack: 0.03 });
+    this.noise({ type: 'bandpass', dur: 0.9, gain: 0.04 * k, f0: 3400, f1: 1100, q: 0.8, attack: 0.05 });
+  }
   thunder() {
     this.noise({ dur: 0.6, gain: 0.12, f0: 240, f1: 60, q: 0.6, attack: 0.01 });
     this.tone({ f0: 70, f1: 38, dur: 0.45, gain: 0.1 });

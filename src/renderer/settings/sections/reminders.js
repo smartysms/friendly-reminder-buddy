@@ -1,6 +1,6 @@
 // Reminders: one card per reminder, with an inline editor. Changes save by themselves.
 import { h, icon, clear, Switch, Segmented, Stepper, TimeField, Button, debounce, formatIn } from '../ui.js';
-import { ICONS, parseTime } from '../../../shared/defaults.js';
+import { ICONS, parseTime, checkTiming, tooFrequent, intervalMessage } from '../../../shared/defaults.js';
 import { scheduleText, lastConfirmedText } from '../../../shared/copy.js';
 import { ACTIVITIES, getActivity, activityFor } from '../../../shared/activities.js';
 import { Select } from '../studio/controls.js';
@@ -26,11 +26,16 @@ const gated = (r) => timesOnly(r) && (!r.times || r.times.length === 0);
 const isGentle = (r) => { const a = activityFor(r); return !!(a && a.gentle); };
 const breakLabel = (s) => (s === 0 ? 'Off' : s % 60 === 0 ? `${s / 60} min` : `${s} s`);
 
-function validate(r) {
+function validate(r, scheduler, saved) {
   const errors = {};
   if (!String(r.title || '').trim()) errors.title = 'Give it a short title.';
   if (r.type === 'fixed' && (!r.times || r.times.length === 0) && !gated(r)) errors.times = 'Add at least one time.';
   if (r.type === 'interval' && !(r.intervalMin >= 1 && r.intervalMin <= 1440)) errors.interval = 'Use 1 to 1440 minutes.';
+  else if (scheduler && tooFrequent(scheduler, [r]).length) {
+    // one that was already saved like this may stay until it is edited
+    const o = saved.find((x) => x.id === r.id);
+    if (!(o && o.enabled && o.type === 'interval' && o.intervalMin <= r.intervalMin)) errors.interval = intervalMessage(scheduler);
+  }
   return errors;
 }
 
@@ -49,6 +54,7 @@ export function createReminders(ctx) {
     h('div', { class: 'empty-ic', html: icon('bell', 26, 1.6) }),
     h('p', { class: 'empty-title', text: 'No reminders yet' }),
     h('p', { class: 'empty-text', text: 'Add one, or bring the suggested set back.' }));
+  const closeNote = h('p', { class: 'group-note', hidden: true }, h('span', { html: icon('info', 16, 1.8) }), h('span'));
   const restoreBtn = Button({ label: 'Restore defaults', icon: 'undo', kind: 'ghost', small: true, onClick: restoreDefaults });
   const el = h('section', { class: 'section' },
     h('header', { class: 'section-head' },
@@ -56,10 +62,18 @@ export function createReminders(ctx) {
         h('h1', { class: 'section-title', text: 'Reminders' }),
         h('p', { class: 'section-sub', text: 'Gentle nudges, spaced out so they never pile up.' })),
       h('div', { class: 'section-actions' }, addBtn)),
-    listEl, empty,
+    closeNote, listEl, empty,
     h('div', { class: 'section-foot' },
       h('span', { class: 'foot-note' }, h('span', { html: icon('info', 15, 1.9) }), h('span', { text: 'Changes are saved as you make them.' })),
       restoreBtn));
+
+  const check = (r) => validate(r, state.settings.scheduler, state.settings.reminders || []);
+  /** Set times that are too close to each other still work, one after the other. Say so. */
+  function paintClose() {
+    const { warnings } = checkTiming({ ...state.settings.scheduler, askAgainMin: 240, timeoutAgainMin: 240 }, list);
+    closeNote.lastChild.textContent = warnings.join(' ');
+    closeNote.hidden = warnings.length === 0;
+  }
 
   // ---- saving ----
   const save = debounce(doSave, 450);
@@ -70,10 +84,12 @@ export function createReminders(ctx) {
 
   async function doSave() {
     let bad = false;
+    paintClose();
     for (const r of list) {
-      const errors = validate(r);
+      const errors = check(r);
       paintErrors(r, errors);
       if (Object.keys(errors).length) bad = true;
+      if (errors.interval && openId !== r.id) ctx.toast(`"${r.title}": ${errors.interval}`, 'warn');      // its editor is closed
     }
     if (bad) { ctx.saveState('error'); return; }
     const seq = ++saveSeq; const edit = editSeq;
@@ -81,7 +97,7 @@ export function createReminders(ctx) {
     try {
       const out = await api.saveReminders(clone(list));
       if (seq !== saveSeq) return;
-      if (!Array.isArray(out)) { ctx.saveState('failed'); return; }
+      if (!Array.isArray(out)) { ctx.saveState('failed'); if (out && out.error) ctx.toast(out.error, 'warn'); return; }
       state.settings.reminders = out;
       if (edit === editSeq && out.length === list.length) {
         // adopt the cleaned values (ids, trimmed text) without touching fields the user is typing in
@@ -412,7 +428,7 @@ export function createReminders(ctx) {
             h('span', { class: 'fld-count', text: 'Your buddy counts the pause down with you' })),
           h('div', { class: 'break-line' }, breakChips, breakCustom))),
       footer);
-    paintErrors(r, validate(r));
+    paintErrors(r, check(r));
   }
 
   function renderAll() {
@@ -478,15 +494,18 @@ export function createReminders(ctx) {
         openId = null;
         renderAll();
         ctx.saveState('saved');
+        paintClose();
         ctx.toast('Default reminders are back.', 'good');
-      }
+      } else ctx.toast((out && out.error) || 'The defaults could not be restored.', 'warn');
     } catch { ctx.toast('The defaults could not be restored.', 'bad'); }
   }
 
   renderAll();
+  paintClose();
 
   return {
     el,
+    onSettings() { paintClose(); },
     tick() { for (const r of list) { const row = rows.get(r.id); if (row) { const nt = nextText(r); row.refs.next.textContent = nt; row.refs.dot.hidden = !nt; } } },
     onStatus() { for (const r of list) paintHead(r); },
     onHide() { save.flush(); }

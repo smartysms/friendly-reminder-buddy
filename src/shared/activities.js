@@ -105,3 +105,6 @@ export function activityFor(reminder) {
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export const activityYesLine = (a) => pick(a.yes);
 export const activityNoLine = (a) => pick(a.no);
+
+/** Water on something hot: after more than three refusals a Yes to water cools the character down first. */
+export const quenches = (activity, level) => !!activity && activity.id === 'water' && level > 3;

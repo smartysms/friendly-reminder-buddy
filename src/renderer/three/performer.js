@@ -110,6 +110,31 @@ export class Performer {
     if (run === this.run) ch.setMood('content');       // unless another reaction has started meanwhile
   }
 
+  /**
+   * Yes to water while red hot: it drinks, the water hisses, steam comes off and the red fades sip by sip.
+   * Call relief() afterwards. The colour only ever moves one way, so nothing flashes.
+   */
+  async quench(activity, level) {
+    const ch = this.ch; const fx = this.effects;
+    const run = this.run = (this.run || 0) + 1;
+    this.calm();
+    const r = ch.headRadius || 0.3;
+    const cool = (to) => () => { if (run !== this.run) return; const m = `angry${to}`; ch.setMood(m); this.stage.setMood(m); };
+    const hiss = (k) => () => {
+      if (run !== this.run) return;
+      this.sound.sizzle(k);
+      fx.vapour((out) => ch.headPosition(out), r * 1.05, { seconds: 0.9 + 0.7 * k, amount: k });
+    };
+    cool(level)();
+    const offs = [
+      this.seq.after(1.15, hiss(1)), this.seq.after(1.35, cool(Math.max(3, level - 2))),
+      this.seq.after(1.95, hiss(0.6)), this.seq.after(2.1, cool(2)),
+      this.seq.after(2.75, hiss(0.35)), this.seq.after(2.85, cool(1))
+    ];
+    await activity.perform({ id: 'quench' });
+    for (const off of offs) off();
+  }
+
   /** Yes after refusals: the storm clears and the character breathes out before it cheers. */
   async relief() {
     const ch = this.ch;

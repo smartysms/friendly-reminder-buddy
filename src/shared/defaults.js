@@ -1,7 +1,7 @@
 // App settings: defaults and sanitising. Pure, shared by main and tests (no Electron, no DOM).
 import { builtinReminders, defaultSchedulerSettings, cleanActivity, needsTimes } from './scheduler.js';
 
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;     // 2: the character waits 2 minutes for an answer, not 1
 // Every name here must exist in renderer/common/icons.js: the reminder editor draws them all.
 export const ICONS = ['eye', 'water', 'stretch', 'face', 'meal', 'walk', 'pill', 'breath', 'sun', 'heart', 'bell', 'leaf',
   'moon', 'smile', 'sparkle', 'tooth', 'bottle', 'posture', 'hands'];
@@ -134,6 +134,63 @@ function sanitizeGame(raw, d) {
   };
 }
 
+/** What the timing fields accept. Shared by the settings page and the main process. */
+export const TIMING_LIMITS = {
+  noAnswerSec: { min: 30, max: 600, unit: 'seconds' },
+  minGapMin: { min: 0, max: 120, unit: 'minutes' },
+  askAgainMin: { min: 1, max: 240, unit: 'minutes' },
+  timeoutAgainMin: { min: 1, max: 240, unit: 'minutes' }
+};
+const DAY_MIN = 24 * 60;
+const minutesText = (m) => { const n = Math.round(m * 10) / 10; return `${n} ${n === 1 ? 'minute' : 'minutes'}`; };
+
+/** Minutes one reminder can occupy: the wait for an answer plus the gap that follows it. */
+export const slotMinutes = (scheduler) => scheduler.noAnswerSec / 60 + scheduler.minGapMin;
+
+/** Enabled interval reminders that repeat faster than one can be shown and answered. */
+export function tooFrequent(scheduler, reminders) {
+  const need = slotMinutes(scheduler);
+  return reminders.filter((r) => r.enabled && r.type === 'interval' && r.intervalMin < need);
+}
+export const intervalMessage = (scheduler) => `Use at least ${Math.ceil(slotMinutes(scheduler))} minutes, or shorten the wait or the gap in Behaviour.`;
+
+/**
+ * Problems with a set of timings. `errors` (by field) must not be saved; `warnings` explain what will happen.
+ * @returns {{ errors: Object<string, string>, warnings: string[] }}
+ */
+export function checkTiming(scheduler, reminders) {
+  const errors = {};
+  for (const [key, l] of Object.entries(TIMING_LIMITS)) {
+    const v = scheduler[key];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < l.min || v > l.max) errors[key] = `Use ${l.min} to ${l.max} ${l.unit}.`;
+  }
+  const warnings = [];
+  if (Object.keys(errors).length) return { errors, warnings };
+  const need = slotMinutes(scheduler);
+  const fast = tooFrequent(scheduler, reminders).sort((a, b) => a.intervalMin - b.intervalMin)[0];
+  if (fast) {
+    const text = `Wait plus gap is ${minutesText(need)}, but "${fast.title}" repeats every ${minutesText(fast.intervalMin)}. Shorten these or lengthen that reminder.`;
+    errors.noAnswerSec = text;
+    errors.minGapMin = text;
+  }
+  for (const [key, name] of [['askAgainMin', 'Not now'], ['timeoutAgainMin', 'no answer']]) {
+    if (scheduler[key] < scheduler.minGapMin) warnings.push(`After ${name} it comes back in ${minutesText(scheduler.minGapMin)}, because the gap is longer than the ${minutesText(scheduler[key])} set here.`);
+  }
+  const slots = [];
+  for (const r of reminders) {
+    if (!r.enabled || r.type !== 'fixed') continue;
+    for (const t of r.times) { const [h, m] = t.split(':').map(Number); slots.push({ at: h * 60 + m, t, title: r.title }); }
+  }
+  slots.sort((a, b) => a.at - b.at);
+  slots.forEach((a, i) => {
+    if (slots.length < 2 || (slots.length === 2 && i === 1 && slots[1].at - slots[0].at <= DAY_MIN / 2)) return;
+    const b = slots[(i + 1) % slots.length];
+    const apart = (b.at - a.at + DAY_MIN) % DAY_MIN;
+    if (apart < need) warnings.push(`"${a.title}" (${a.t}) and "${b.title}" (${b.t}) are closer than ${minutesText(need)}. The second one waits its turn.`);
+  });
+  return { errors, warnings };
+}
+
 let idCounter = 0;
 export function makeReminderId() {
   idCounter += 1;
@@ -200,7 +257,10 @@ export function sanitizeReminders(list) {
 export function sanitizeSettings(raw) {
   const d = defaultAppSettings();
   const s = raw && typeof raw === 'object' ? raw : {};
-  const sch = s.scheduler && typeof s.scheduler === 'object' ? s.scheduler : {};
+  const sch = s.scheduler && typeof s.scheduler === 'object' ? { ...s.scheduler } : {};
+  // before version 2 the wait was 60 s by default; a value the user picked is kept
+  if (!(Number(s.schemaVersion) >= 2) && Number(sch.noAnswerSec) === 60) sch.noAnswerSec = d.scheduler.noAnswerSec;
+  const timing = (key) => num(sch[key], TIMING_LIMITS[key].min, TIMING_LIMITS[key].max, d.scheduler[key]);
   const ah = sch.activeHours && typeof sch.activeHours === 'object' ? sch.activeHours : {};
   const ap = s.appearance && typeof s.appearance === 'object' ? s.appearance : {};
   const so = s.sound && typeof s.sound === 'object' ? s.sound : {};
@@ -209,11 +269,11 @@ export function sanitizeSettings(raw) {
   return {
     schemaVersion: SETTINGS_VERSION,
     scheduler: {
-      minGapMin: num(sch.minGapMin, 0, 120, d.scheduler.minGapMin),
+      minGapMin: timing('minGapMin'),
       awayAfterMin: num(sch.awayAfterMin, 1, 120, d.scheduler.awayAfterMin),
-      askAgainMin: num(sch.askAgainMin, 1, 240, d.scheduler.askAgainMin),
-      timeoutAgainMin: num(sch.timeoutAgainMin, 1, 240, d.scheduler.timeoutAgainMin),
-      noAnswerSec: num(sch.noAnswerSec, 15, 600, d.scheduler.noAnswerSec),
+      askAgainMin: timing('askAgainMin'),
+      timeoutAgainMin: timing('timeoutAgainMin'),
+      noAnswerSec: timing('noAnswerSec'),
       pointsPerYes: num(sch.pointsPerYes, 1, 1000, d.scheduler.pointsPerYes),
       activeHours: {
         enabled: bool(ah.enabled, false),

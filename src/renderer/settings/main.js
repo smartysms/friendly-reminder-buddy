@@ -90,9 +90,12 @@ const ctx = {
     try {
       const out = await api.saveSettings(patch);
       if (out && typeof out === 'object' && out.appearance) {
+        const rejected = out.timingRejected;
+        delete out.timingRejected;
         state.settings = out;
         applyTheme();
         notify('onSettings', out);
+        if (rejected) { setSaveState('failed'); toast(Object.values(rejected)[0], 'warn'); return null; }
         setSaveState('saved');
         return out;
       }

@@ -13,7 +13,7 @@
     "build": "node scripts/build.mjs",
     "start": "node scripts/build.mjs && electron .",
     "remind": "node scripts/build.mjs && electron . --test-reminder",
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node --experimental-test-module-mocks --test \"test/*.test.js\"",
     "dist:win": "node scripts/build.mjs --minify && node scripts/smoke.mjs && node scripts/make-credits.mjs && electron-builder --win portable",
     "dist:mac": "node scripts/build.mjs --minify && node scripts/smoke.mjs && node scripts/make-credits.mjs && electron-builder --mac",
     "icons": "electron scripts/make-icons.mjs",

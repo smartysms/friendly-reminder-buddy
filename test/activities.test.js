@@ -504,3 +504,10 @@ test('status: every item says when it was last confirmed and how far its ladder 
     assert.equal(i.enabled, CORE.includes(i.id));
   }
 });
+
+test('cooling down: only water, and only above level 3', async () => {
+  const { quenches, getActivity: get } = await import('../src/shared/activities.js');
+  assert.deepEqual([0, 3, 4, 5, 6].map((l) => quenches(get('water'), l)), [false, false, true, true, true]);
+  assert.equal(quenches(get('brush'), 6), false);
+  assert.equal(quenches(null, 6), false);
+});

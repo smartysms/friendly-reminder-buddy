@@ -2,7 +2,7 @@
 // that lives only in memory: it never reads or writes the user's reminders, points, streak or badges.
 import { h, icon, Button, Switch } from '../ui.js';
 import { Scheduler, MAX_LEVEL, MILESTONES, MILESTONE_BONUS, defaultSchedulerSettings } from '../../../shared/scheduler.js';
-import { getActivity, activityYesLine, activityNoLine } from '../../../shared/activities.js';
+import { getActivity, activityYesLine, activityNoLine, quenches } from '../../../shared/activities.js';
 import { ANGER_NAMES, askKicker, noLines, snoozeLine, reliefLine, stayLine, stayAgainLine, milestoneLines, badgeInfo } from '../../../shared/copy.js';
 import { Meter } from './controls.js';
 
@@ -137,6 +137,10 @@ export function createSimulator(S) {
       nextVisit(PRETEND.intervalMin);
       pv.restMood = 'neutral';
       await S.play(null, async ({ step, wait }) => {
+        if (quenches(activity, res.prevLevel)) {
+          pv.setCaption({ tone: 'calm', kicker: 'Yes', line: 'Tssss...', follow: 'Cooling down.' });
+          await step(pv.performer.quench(pv.activity, res.prevLevel));
+        }
         if (res.prevLevel > 0) {
           pv.setCaption({ tone: 'good', kicker: wasStaying ? 'Yes, at last' : 'Yes', line: reliefLine() });
           await step(pv.performer.relief());

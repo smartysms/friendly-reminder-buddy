@@ -8,7 +8,7 @@
 import { powerMonitor, nativeTheme, globalShortcut } from 'electron';
 import path from 'node:path';
 import { Scheduler, MAX_LEVEL } from '../shared/scheduler.js';
-import { sanitizeSettings, sanitizeReminders, defaultAppSettings, SIZES, hotkeyLabel } from '../shared/defaults.js';
+import { sanitizeSettings, sanitizeReminders, defaultAppSettings, SIZES, hotkeyLabel, SETTINGS_VERSION, checkTiming, tooFrequent, slotMinutes, intervalMessage, TIMING_LIMITS } from '../shared/defaults.js';
 import { readJsonSafe, writeJsonAtomic } from '../shared/jsonfile.js';
 import { breakCopy, restTip, REST_UI } from '../shared/copy.js';
 import { activityFor } from '../shared/activities.js';
@@ -78,7 +78,8 @@ export class Engine {
     this.scheduler = new Scheduler({
       reminders: this.settings.reminders, settings: this.schedSettings(), state: st.data, now: Date.now()
     });
-    if (!s.existed || upgraded) this.saveSettings();
+    const older = !!s.data && s.data.schemaVersion !== SETTINGS_VERSION;
+    if (!s.existed || upgraded || older) this.saveSettings();
   }
 
   start() {
@@ -571,6 +572,14 @@ export class Engine {
   applySettings(patch) {
     const merged = sanitizeSettings({ ...this.settings, ...patch, reminders: this.settings.reminders, firstRunDone: true });
     if (!this.characters.has(merged.character.activeId)) merged.character.activeId = 'pip';
+    // Timings that cannot work with the reminders are refused here too, whatever the page sent.
+    const was = this.settings.scheduler;
+    const asked = patch && patch.scheduler ? { ...merged.scheduler, ...patch.scheduler } : merged.scheduler;
+    const { errors } = checkTiming(asked, merged.reminders);
+    const clash = tooFrequent(merged.scheduler, merged.reminders).length > 0;
+    const improves = clash && slotMinutes(merged.scheduler) <= slotMinutes(was);     // stepping out of an old clash is fine
+    this.timingRejected = Object.keys(errors).length && !improves ? errors : null;
+    if (this.timingRejected) for (const key of Object.keys(TIMING_LIMITS)) merged.scheduler[key] = was[key];
     this.settings = merged;
     this.scheduler.setSettings(this.schedSettings(), { now: Date.now() });
     this.saveSettings();
@@ -579,8 +588,15 @@ export class Engine {
     return this.settings;
   }
 
+  /** A list with a reminder that newly repeats faster than one can be answered is refused: { error, ids }. */
   applyReminders(list) {
     const reminders = sanitizeReminders(list);
+    const before = new Map(this.settings.reminders.map((r) => [r.id, r]));
+    const bad = tooFrequent(this.settings.scheduler, reminders).filter((r) => {
+      const o = before.get(r.id);
+      return !(o && o.enabled && o.type === 'interval' && o.intervalMin <= r.intervalMin);
+    });
+    if (bad.length) return { error: intervalMessage(this.settings.scheduler), ids: bad.map((r) => r.id) };
     this.settings.reminders = reminders;
     const v = this.visit;
     if (v && v.breaking && !reminders.some((r) => r.id === v.reminderId && r.enabled)) this.cutBreakShort(v);

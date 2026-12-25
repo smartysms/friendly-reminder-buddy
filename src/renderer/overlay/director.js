@@ -8,7 +8,7 @@ import { Bubble } from './bubble.js';
 import { Sound } from './audio.js';
 import { Performer } from '../three/performer.js';
 import { ActivityPlayer } from '../three/activityPlayer.js';
-import { activityFor, activityYesLine, activityNoLine } from '../../shared/activities.js';
+import { activityFor, activityYesLine, activityNoLine, quenches } from '../../shared/activities.js';
 import { Sequencer, Cancelled, clamp, damp, rand } from '../common/util.js';
 import { yesLine, noLines, snoozeLine, dismissLine, timeoutLine, breakCopy, stayLine, stayAgainLine, reliefLine, milestoneLines, lastConfirmedText, notedLine } from '../../shared/copy.js';
 
@@ -466,6 +466,12 @@ export class Director {
       }
     }
     const prev = res.prevLevel != null ? res.prevLevel : (v.level || 0);
+    if (!this.compact && quenches(act, prev)) {
+      this.bubble.reply({ tone: 'calm', line: 'Tssss...', follow: 'Cooling down.' });
+      this.placeBubble();
+      await this.performer.quench(this.activity, prev);
+      if (this.visit !== v) return;
+    }
     if (prev >= 2) {
       this.bubble.reply({ tone: 'good', line: reliefLine() });
       this.placeBubble();

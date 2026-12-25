@@ -199,7 +199,7 @@ export function defaultSchedulerSettings() {
     awayAfterMin: 5,
     askAgainMin: 10,
     timeoutAgainMin: 10,
-    noAnswerSec: 60,
+    noAnswerSec: 120,
     pointsPerYes: 10,
     activeHours: { enabled: false, start: '08:00', end: '22:00' },
   };
@@ -572,8 +572,12 @@ export class Scheduler {
       if (!def.enabled) continue;
       const e = this.state.reminders[def.id];
       if (!e) continue;
+      // Queued behind the character on screen: it is late because of us, so it is never dropped or restarted.
+      if (this.active && e.nextDue != null && e.nextDue <= now) continue;
       if (def.type === 'fixed') {
-        if (e.nextDue != null && now - e.nextDue > def.lateSkipMin * MIN) {
+        // time spent queued behind an earlier visit does not count as late either
+        const since = e.nextDue != null && this.state.lastVisitEnd != null ? Math.max(e.nextDue, this.state.lastVisitEnd) : e.nextDue;
+        if (since != null && now - since > def.lateSkipMin * MIN) {
           e.nextDue = nextFixedTime(def.times, now);
         }
       } else if (def.awayPolicy === 'reset') {

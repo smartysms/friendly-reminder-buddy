@@ -121,7 +121,7 @@ function registerIpc() {
     const s = engine.applySettings(patch && typeof patch === 'object' ? patch : {});
     if (s.behaviour.openAtLogin !== before) applyLoginItem(s.behaviour.openAtLogin);
     settingsWindow.refreshTheme();
-    return s;
+    return engine.timingRejected ? { ...s, timingRejected: engine.timingRejected } : s;
   }));
   ipcMain.handle('reminders:save', guard((list) => engine.applyReminders(list)));
   ipcMain.handle('reminders:reset', guard(async () => {

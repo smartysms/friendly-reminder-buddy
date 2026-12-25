@@ -46,6 +46,14 @@ function drink(p, t, t0 = 0, side = p.main, key = 'glass') {
   p.once(`${key}-aah`, t, 2.35, () => p.effects.sparkles(p.M(_a), 3));
 }
 
+/** Drinking while red hot: each gulp lands with a hiss, steam rolls off and the body sags as the heat leaves. */
+function quench(p, t) {
+  drink(p, t);
+  const cool = win(t, 1.15, 1.7, 3.1, 3.7);
+  p.g.squash += -0.03 * cool; p.g.headX += 5 * win(t, 2.7, 3.0, 3.4, 3.7);
+  p.g.eyes = Math.max(p.g.eyes, win(t, 2.7, 2.95, 3.4, 3.7) * 0.8);
+}
+
 function pill(p, t, name) {
   const item = p.prop('pill', name);
   const up = win(t, 0.1, 0.65, 0.95, 1.2);
@@ -277,6 +285,7 @@ function relax(p, t) {
 
 const SCRIPTS = {
   water: { d: 3.2, run: (p, t) => drink(p, t) },
+  quench: { d: 3.7, run: quench },
   medicine: { d: 4.8, run: (p, t) => pill(p, t, 'capsule') },
   vitamins: { d: 4.8, run: (p, t) => pill(p, t, 'tablet') },
   brush: { d: 3.9, run: brush },

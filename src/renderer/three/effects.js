@@ -262,6 +262,33 @@ export class Effects {
     }
   }
 
+  /** Steam rolling off something hot that is cooling: soft puffs that rise, widen and thin out. `anchor(out)` is followed. */
+  vapour(anchor, width = 0.3, { seconds = 1.6, amount = 1 } = {}) {
+    const n = Math.max(3, Math.round((this.reduced ? 9 : 40) * amount));
+    const at = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      const s = this.sprite(this.tex.soft, { color: 0xf4f8ff, order: i % 3 ? 12 : 23 });     // some behind, some in front
+      const x = rand(-1, 1); const max = rand(1.0, 1.7); const sway = rand(0.02, 0.06); const phase = rand(0, 6.3);
+      const big = rand(0.7, 1.15); const rise = rand(0.6, 1.15); const peak = rand(0.13, 0.24);
+      const ox = x * width; const oy = Math.sqrt(1 - x * x * 0.8) * width * 0.72;            // follows the round of the head
+      let t = -(i / n) * seconds;
+      s.visible = false;
+      this.add(s, (dt) => {
+        t += dt;
+        if (t < 0) return true;
+        const k = t / max;
+        if (k >= 1) return false;
+        if (!s.visible) { s.visible = true; anchor(at); s.userData.from = at.clone(); }
+        const from = s.userData.from; const e = ease.outCubic(k);
+        s.position.set(from.x + ox * (1 + e * 0.45) + Math.sin(phase + t * 2.6) * sway * e, from.y + oy + e * rise * width * 1.5, from.z + 0.12);
+        const w = width * big * lerp(0.5, 1.5, e);
+        s.scale.set(w, w * 1.35, 1);
+        s.material.opacity = peak * Math.min(1, k / 0.18) * (1 - k) ** 1.2;
+        return true;
+      });
+    }
+  }
+
   /** One small puff, for a "hmph" or a sigh. */
   huff(origin, dirX = 1, soft = false) {
     for (let i = 0; i < 3; i++) {
