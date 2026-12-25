@@ -94,12 +94,20 @@ for (const name of ['@fontsource-variable/figtree', '@fontsource-variable/bricol
 }
 p('');
 
+// ---- hadith -------------------------------------------------------------------------------
+p('## Hadith', '',
+  'Hadith text and translation: HadeethEnc.com, under its terms of use. Not covered by the MIT license.', '',
+  `\`assets/prayer/hadith.json\` holds ${JSON.parse(read('assets/prayer/hadith.json')).length} hadiths that are in both Sahih al-Bukhari and Sahih Muslim, copied unchanged with their references.`,
+  'Terms (<https://hadeethenc.com/en/api-docs>): keep the text and translation unaltered, credit HadeethEnc.com, and show no',
+  'inappropriate advertising beside them. The credit is also shown on the card in the app.', '');
+
 // ---- libraries ----------------------------------------------------------------------------
 p('## Libraries', '');
 const libs = [
   ['electron', 'application shell (includes Chromium and Node.js; their notices ship as LICENSES.chromium.html and LICENSE.electron.txt in packaged builds)'],
   ['three', '3D rendering and the GLTF, FBX, Draco, KTX2 and Meshopt loaders'],
   ['@pixiv/three-vrm', 'VRM avatars: humanoid, expressions, spring bones'],
+  ['adhan', 'prayer times, calculated on this computer'],
   ['koffi', 'read-only Windows calls that tell whether a fullscreen app or game is in front'],
   ['esbuild', 'build tool (not shipped)'],
   ['electron-builder', 'packaging tool (not shipped)']

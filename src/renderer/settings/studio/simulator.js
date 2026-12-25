@@ -155,7 +155,7 @@ export function createSimulator(S) {
           pv.setCaption({ tone: 'good', kicker: 'Yes', line: activity ? activityYesLine(activity) : 'Nice one!', chips });
         }
         try { pv.activity.reward(activity); } catch { /* optional flourish */ }
-        await step(pv.performer.cheer({ milestone: res.milestone || 0 }));
+        await step(pv.performer.cheer({ milestone: res.milestone || 0, activity }));
         await wait(res.milestone ? 1.4 : 0.9);
         askCaption();
       }, { keepAnger: res.prevLevel > 0 });

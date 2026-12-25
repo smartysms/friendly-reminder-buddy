@@ -1,7 +1,10 @@
 // App settings: defaults and sanitising. Pure, shared by main and tests (no Electron, no DOM).
 import { builtinReminders, defaultSchedulerSettings, cleanActivity, needsTimes } from './scheduler.js';
+import { defaultWater, sanitizeWater, waterInterval } from './water.js';
+import { breakRange } from './guides.js';
+import { defaultPrayer, sanitizePrayer } from './prayer.js';
 
-export const SETTINGS_VERSION = 2;     // 2: the character waits 2 minutes for an answer, not 1
+export const SETTINGS_VERSION = 4;     // 2: the character waits 2 minutes for an answer, not 1; 3: guided routines and the water goal; 4: a hand wash of 50 s
 // Every name here must exist in renderer/common/icons.js: the reminder editor draws them all.
 export const ICONS = ['eye', 'water', 'stretch', 'face', 'meal', 'walk', 'pill', 'breath', 'sun', 'heart', 'bell', 'leaf',
   'moon', 'smile', 'sparkle', 'tooth', 'bottle', 'posture', 'hands'];
@@ -49,6 +52,8 @@ export function defaultAppSettings() {
       blackout: true,             // dim the screen for timed breaks
       tips: true
     },
+    water: defaultWater(),        // details for the daily goal: optional, and never sent anywhere
+    prayer: defaultPrayer(),      // off until a place or a time is set
     character: { activeId: 'pip' },
     firstRunDone: false
   };
@@ -220,6 +225,9 @@ export function sanitizeReminder(raw, fallbackId) {
   // Which animation acts the reminder out: a known activity id or 'none'. Absent means automatic (by icon).
   const activity = cleanActivity(r.activity);
   if (activity) out.activity = activity;
+  // a break shorter than its routine can be would run longer than the settings say
+  const range = breakRange(out);
+  if (range && out.breakSec > 0) out.breakSec = Math.max(range.min, out.breakSec);
   if (needsTimes(out)) {
     // Medicine, vitamins and eye drops work on set times only, and stay off until the user has set one.
     out.type = 'fixed';
@@ -254,6 +262,36 @@ export function sanitizeReminders(list) {
   return out;
 }
 
+// What the built-in reminders said and how long their breaks were before version 3: [field, old value].
+const BEFORE_V3 = {
+  stretch: [['title', 'Stretch and fix your posture'], ['message', 'Stand up, roll your shoulders and reach for the ceiling.'], ['breakSec', 30]],
+  water: [['intervalMin', 60]],
+  face: [['message', 'A splash of cool water makes a fresh start.']],
+  brush: [['message', 'Two minutes, little circles. Your smile will thank you.'], ['breakSec', 0]],
+  hands: [['message', 'Soap, twenty seconds, done.'], ['breakSec', 0]],
+  breathe: [['message', 'In through the nose, out through the mouth. Three times.'], ['breakSec', 0]],
+  sunscreen: [['message', 'Going out? A little sunscreen first.']],
+  posture: [['message', 'Sit tall, shoulders back, feet on the floor.']],
+  walk: [['breakSec', 0]]
+};
+const BEFORE_V4 = { hands: [['breakSec', 40]] };
+/** Moves whatever the user never changed to the new defaults; anything edited stays as it is. */
+function upgradeReminders(list, before) {
+  const fresh = new Map(appReminders().map((r) => [r.id, r]));
+  return list.map((r) => {
+    if (!r || r.builtin !== true || !Object.hasOwn(before, r.id)) return r;
+    const out = { ...r };
+    for (const [field, was] of before[r.id]) if (out[field] === was) out[field] = fresh.get(r.id)[field];
+    return out;
+  });
+}
+
+/** While the water reminder follows the goal, its interval comes from the profile. */
+export function spreadWater(reminders, water) {
+  if (!water.spread) return reminders;
+  return reminders.map((r) => (r.id === 'water' && r.type === 'interval' ? { ...r, intervalMin: waterInterval(water) } : r));
+}
+
 export function sanitizeSettings(raw) {
   const d = defaultAppSettings();
   const s = raw && typeof raw === 'object' ? raw : {};
@@ -266,6 +304,14 @@ export function sanitizeSettings(raw) {
   const so = s.sound && typeof s.sound === 'object' ? s.sound : {};
   const be = s.behaviour && typeof s.behaviour === 'object' ? s.behaviour : {};
   const ch = s.character && typeof s.character === 'object' ? s.character : {};
+  let list = Array.isArray(s.reminders) ? s.reminders : null;
+  const water = sanitizeWater(s.water);
+  if (list && !(Number(s.schemaVersion) >= 3)) {
+    const w = list.find((r) => r && r.id === 'water');
+    if (w && (w.type !== 'interval' || w.intervalMin !== 60)) water.spread = false;      // the user picked their own rhythm
+    list = upgradeReminders(list, BEFORE_V3);
+  } else if (list && Number(s.schemaVersion) === 3) list = upgradeReminders(list, BEFORE_V4);
+  const reminders = spreadWater(list ? sanitizeReminders(list) : d.reminders, water);
   return {
     schemaVersion: SETTINGS_VERSION,
     scheduler: {
@@ -281,7 +327,7 @@ export function sanitizeSettings(raw) {
         end: parseTime(ah.end) || d.scheduler.activeHours.end
       }
     },
-    reminders: Array.isArray(s.reminders) ? sanitizeReminders(s.reminders) : d.reminders,
+    reminders,
     appearance: {
       side: oneOf(ap.side, ['left', 'right'], d.appearance.side),
       size: oneOf(ap.size, Object.keys(SIZES), d.appearance.size),
@@ -302,6 +348,8 @@ export function sanitizeSettings(raw) {
       blackout: bool(s.rest && s.rest.blackout, d.rest.blackout),
       tips: bool(s.rest && s.rest.tips, d.rest.tips)
     },
+    water,
+    prayer: sanitizePrayer(s.prayer),
     character: { activeId: str(ch.activeId, 64, 'pip') || 'pip' },
     firstRunDone: bool(s.firstRunDone, false)
   };

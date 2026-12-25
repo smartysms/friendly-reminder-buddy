@@ -1,9 +1,12 @@
-// Rest-break screen. One of these runs on every display; the primary one also shows the countdown,
-// the tip, the Skip control and the current character resting.
+// Full-screen break. One of these runs on every display; the primary one also shows the countdown, the current
+// step of the routine, the Skip control and the character, which acts every step out (guidePlayer.js).
 // The main process owns the clock, Esc and the safety timers; this page only draws.
 import './blackout.css';
 import { icon } from '../common/icons.js';
-import { clamp } from '../common/util.js';
+import { clamp, ease } from '../common/util.js';
+import { stepAt } from '../../shared/guides.js';
+import { Sound } from '../overlay/audio.js';
+import { GUIDE_SOUNDS, breathSound } from '../overlay/soundbank.js';
 
 const api = window.buddy;
 const $ = (id) => document.getElementById(id);
@@ -24,6 +27,10 @@ let ending = false;
 let reduced = false;
 let lastShown = null;
 let stageLoop = null;
+let player = null;               // the character acting the routine out, once it is loaded
+let stepNo = -1;
+let halfway = false;
+const sound = new Sound();
 
 function isReduced(setting) {
   if (setting === 'on') return true;
@@ -52,6 +59,44 @@ function drawClock() {
   const left = clamp(job.endsAt - Date.now(), 0, total);
   showNumber(Math.ceil(left / 1000));
   arc.style.strokeDashoffset = `${CIRC * (1 - left / total)}`;
+  if (job.guide) drawStep(job.seconds - left / 1000);
+}
+
+// ---- the steps of the routine ---------------------------------------------------------------
+/** One mark per step, or per breath in a breathing routine. */
+function buildSteps(g) {
+  const marks = g.rhythm ? g.steps.filter((_, i) => i % 2 === 0) : g.steps;
+  $('steps').innerHTML = marks.map((s, i) => {
+    const len = g.rhythm ? g.cycle : s.until - s.at;
+    return `<i data-i="${i}" style="flex-grow:${len}"><b></b></i>`;
+  }).join('');
+}
+
+function drawStep(t) {
+  const g = job.guide; const n = stepAt(g.steps, t); const s = g.steps[n]; const len = s.until - s.at;
+  const u = clamp((t - s.at) / len, 0, 1);
+  if (n !== stepNo) {
+    stepNo = n; halfway = false;
+    $('title').textContent = s.name;
+    $('tip').textContent = s.text;
+    const next = g.steps[n + 1];
+    $('next').textContent = next && !g.rhythm ? `${(job.ui && job.ui.next) || 'Next'}: ${next.name}` : '';
+    if (g.calm) $('next').textContent = job.tip || '';
+    if (!reduced && n > 0 && !g.rhythm) for (const id of ['title', 'tip']) $(id).animate([{ opacity: 0, transform: 'translateY(0.35em)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'ease-out' });
+    if (job.primary) {
+      if (g.rhythm) sound.play(breathSound(s.pose === 'breatheIn', len));
+      else if (n > 0) sound.play(GUIDE_SOUNDS.step);
+    }
+    if (player) player.hold(s.pose || s.act);
+  }
+  if (job.primary && !halfway && !g.rhythm && len > 20 && u >= 0.5) { halfway = true; sound.play(GUIDE_SOUNDS.half); }
+  if (player) player.progress(u);
+  const at = g.rhythm ? Math.floor(n / 2) : n; const k = g.rhythm ? clamp((t - at * g.cycle) / g.cycle, 0, 1) : u;
+  for (const el of $('steps').children) { const i = Number(el.dataset.i); el.firstChild.style.transform = `scaleX(${i < at ? 1 : i > at ? 0 : k})`; }
+  if (g.rhythm && !reduced) {
+    const full = ease.inOutSine(s.pose === 'breatheIn' ? u : 1 - u);
+    document.documentElement.style.setProperty('--full', full.toFixed(3));
+  }
 }
 
 // ---- drifting motes ----------------------------------------------------------------------
@@ -117,7 +162,7 @@ function startMotes() {
   requestAnimationFrame(frame);
 }
 
-// ---- the character, resting -----------------------------------------------------------------
+// ---- the character -----------------------------------------------------------------
 // Setting up 3D (context, environment, shaders) can hold this page's thread for seconds the first time
 // on a machine. It starts only after the dim is on its way, and breathes between the heavy steps, so
 // the countdown and the sign of life the main process watches keep going; the character joins when ready.
@@ -130,9 +175,11 @@ async function startCharacter() {
   const marks = [];
   const mark = (name) => marks.push(`${name} ${Math.round(performance.now() - t0)}`);
   try {
-    const [{ Stage }, { loadCharacter }] = await Promise.all([
+    const [{ Stage }, { loadCharacter }, { Effects }, { GuidePlayer, GUIDE_PROPS }] = await Promise.all([
       import('../three/stage.js'),
-      import('../three/loadCharacter.js')
+      import('../three/loadCharacter.js'),
+      import('../three/effects.js'),
+      import('../three/guidePlayer.js')
     ]);
     mark('code');
     await breathe();
@@ -144,13 +191,17 @@ async function startCharacter() {
     const size = () => {
       const r = holder.getBoundingClientRect();
       stage.setSize(Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height)), Math.min(window.devicePixelRatio || 1, 2));
+      const big = body.classList.contains('guide');
       // feet a little above the bottom edge, and the whole figure inside the box however tall it is
-      const px = Math.min(r.height * 0.64, (r.height * 0.73) / Math.max(0.5, tall));
-      stage.setView({ pxPerUnit: px, anchorX: 0.5, groundPx: r.height * 0.2 });
+      const px = big
+        ? (r.height * 0.6) / Math.max(0.5, tall)          // room for arms reaching over the head
+        : Math.min(r.height * 0.64, (r.height * 0.73) / Math.max(0.5, tall));
+      stage.setView({ pxPerUnit: px, anchorX: 0.5, groundPx: r.height * (big ? 0.12 : 0.2) });
     };
     size();
     window.addEventListener('resize', size);
-    const { character } = await loadCharacter(job.character || { id: 'pip', kind: 'pip' });
+    const { character, fallback } = await loadCharacter(job.character || { id: 'pip', kind: 'pip' });
+    sound.setCharacter(fallback ? null : job.character, character.style);
     mark('loaded');
     tall = Number(character.height) > 0 ? character.height : 1;
     size();
@@ -161,14 +212,28 @@ async function startCharacter() {
     const knowsRest = typeof character.hasMood === 'function' ? character.hasMood('rest') : false;
     character.setMood(knowsRest ? 'rest' : 'calm');
     stage.setMood('calm');
+    const effects = new Effects(stage);
+    effects.reduced = reduced;
+    let acting = null;
+    if (job.guide) {
+      acting = new GuidePlayer({ stage, effects, sound });
+      acting.setCharacter(character);
+      const now = clamp(job.seconds - (job.endsAt - Date.now()) / 1000, 0, job.seconds);
+      const s = job.guide.steps[stepAt(job.guide.steps, now)];
+      acting.hold(s.pose || s.act);
+      acting.warmProps3d(GUIDE_PROPS[job.guide.id] || [], true);
+      effects.warm(true);
+    }
     // let the pose and the face settle before the first visible frame
-    for (let i = 0; i < 60; i++) { character.update(1 / 30); stage.update(1 / 30); }
+    for (let i = 0; i < 60; i++) { if (acting) acting.update(1 / 30); character.update(1 / 30); stage.update(1 / 30); }
     mark('settled');
     await breathe();
     // shaders compile in the background where the driver can; the first frame then does not stall
     try { await stage.renderer.compileAsync(stage.scene, stage.camera); } catch { /* the first frame compiles them instead */ }
     mark('compiled');
+    if (acting) { stage.render(); acting.warmProps3d([], false); effects.warm(false); await breathe(); }
     if (ending) return;
+    if (acting) { player = acting; const s = job.guide.steps[Math.max(0, stepNo)]; player.hold(s.pose || s.act); }
     let last = performance.now();
     let first = true;
     stageLoop = (now) => {
@@ -176,17 +241,23 @@ async function startCharacter() {
       requestAnimationFrame(stageLoop);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      character.lead = sound.lead();
+      if (player) player.update(dt);
       character.update(dt);
+      effects.update(dt);
       stage.update(dt);
       stage.render();
-      if (first) { first = false; mark('drawn'); api.log('info', `resting character up (ms): ${marks.join(', ')}`); }
+      if (first) { first = false; mark('drawn'); api.log('info', `break character up (ms): ${marks.join(', ')}`); }
     };
     requestAnimationFrame(stageLoop);
+    // Development aid, as in the overlay: a check can stop the loop and step the routine frame by frame.
+    window.__rb = { player, character, effects, stage, job, freeze: () => { stageLoop = null; player = null; } };
     holder.classList.add('ready');
   } catch (err) {
     // The break works without the character.
     stageLoop = null;
-    api.log('warn', `resting character unavailable: ${err && err.message ? err.message : err}`);
+    player = null;
+    api.log('warn', `break character unavailable: ${err && err.message ? err.message : err}`);
   }
 }
 
@@ -198,6 +269,7 @@ function begin(times) {
   // two frames so the first paint is the invisible state and the fade always runs
   requestAnimationFrame(() => requestAnimationFrame(() => {
     body.classList.add('is-on');
+    if (job.primary && job.guide && !job.guide.rhythm) sound.play(GUIDE_SOUNDS.start, { at: 0.4 });
     if (job.primary) setTimeout(startCharacter, 250);
   }));
 }
@@ -210,7 +282,8 @@ function end(info) {
     arc.style.strokeDashoffset = `${CIRC}`;
     $('num').textContent = '0';
     if (job.done) $('title').textContent = job.done;
-  }
+    if (job.guide) { $('tip').textContent = ''; $('next').textContent = ''; if (job.primary) sound.play(GUIDE_SOUNDS.finish); }
+  } else sound.stopAll();
   document.documentElement.style.setProperty('--fade-out', `${ms}ms`);
   body.classList.remove('is-on');
   body.classList.add('is-off');
@@ -230,8 +303,14 @@ async function boot() {
   document.documentElement.style.setProperty('--fade-out', `${job.fadeOutMs}ms`);
 
   const ui = job.ui || {};
-  $('kicker-icon').innerHTML = icon(job.icon === 'eye' || job.icon === 'stretch' || job.icon === 'breath' ? job.icon : 'moon', 18, 1.6);
-  $('kicker-text').textContent = ui.kicker || 'Rest break';
+  const g = job.guide;
+  body.classList.toggle('guide', !!g && !g.calm);
+  body.classList.toggle('stepped', !!g);
+  body.classList.toggle('rhythm', !!g && !!g.rhythm);
+  $('kicker-icon').innerHTML = icon(g && job.icon !== 'heart' ? job.icon : 'moon', 18, 1.6);
+  $('kicker-text').textContent = (g && g.kicker) || ui.kicker || 'Rest break';
+  if (g) buildSteps(g);
+  if (job.primary && job.sound) { sound.configure(job.sound); sound.warm(); }
   $('title').textContent = job.title || 'Take a moment';
   $('tip').textContent = job.tip || '';
   $('skip-label').textContent = ui.skip || 'Skip';

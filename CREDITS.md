@@ -194,11 +194,20 @@ Bundled with the app, SIL Open Font License 1.1 (<https://openfontlicense.org>):
 - **Figtree**: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree). Packaged by Fontsource (@fontsource-variable/figtree 5.3.1, OFL-1.1).
 - **Bricolage Grotesque**: Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage). Packaged by Fontsource (@fontsource-variable/bricolage-grotesque 5.3.2, OFL-1.1).
 
+## Hadith
+
+Hadith text and translation: HadeethEnc.com, under its terms of use. Not covered by the MIT license.
+
+`assets/prayer/hadith.json` holds 15 hadiths that are in both Sahih al-Bukhari and Sahih Muslim, copied unchanged with their references.
+Terms (<https://hadeethenc.com/en/api-docs>): keep the text and translation unaltered, credit HadeethEnc.com, and show no
+inappropriate advertising beside them. The credit is also shown on the card in the app.
+
 ## Libraries
 
 - **electron** 45.8.2, MIT, Electron Community: application shell (includes Chromium and Node.js; their notices ship as LICENSES.chromium.html and LICENSE.electron.txt in packaged builds).
 - **three** 0.188.0, MIT, mrdoob: 3D rendering and the GLTF, FBX, Draco, KTX2 and Meshopt loaders.
 - **@pixiv/three-vrm** 3.7.0, MIT, pixiv: VRM avatars: humanoid, expressions, spring bones.
+- **adhan** 4.4.6, MIT, Ameir Al-Zoubi: prayer times, calculated on this computer.
 - **koffi** 3.5.1, MIT, Niels Martignène: read-only Windows calls that tell whether a fullscreen app or game is in front.
 - **esbuild** 0.28.2, MIT: build tool (not shipped).
 - **electron-builder** 26.18.0, MIT, Vladimir Krivosheev: packaging tool (not shipped).

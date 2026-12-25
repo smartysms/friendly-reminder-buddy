@@ -3,6 +3,8 @@ import './settings.css';
 import './studio.css';
 import { h, icon, toast, confirmDialog, Button, openMenu, formatCountdown, formatClock } from './ui.js';
 import { createReminders } from './sections/reminders.js';
+import { createWater } from './sections/water.js';
+import { createPrayer } from './sections/prayer.js';
 import { createStore } from './sections/store.js';
 import { createCharacter } from './sections/character.js';
 import { createBehaviour } from './sections/behaviour.js';
@@ -14,6 +16,8 @@ const root = document.getElementById('app');
 
 const NAV = [
   { id: 'reminders', label: 'Reminders', icon: 'bell', create: createReminders },
+  { id: 'water', label: 'Water', icon: 'water', create: createWater },
+  { id: 'prayer', label: 'Prayer', icon: 'clock', create: createPrayer },
   { id: 'store', label: 'Store', icon: 'bag', create: createStore },
   { id: 'character', label: 'Character', icon: 'smile', create: createCharacter },
   { id: 'behaviour', label: 'Behaviour', icon: 'sliders', create: createBehaviour },

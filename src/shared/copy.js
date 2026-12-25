@@ -72,7 +72,7 @@ export function timeoutLine(m) {
 export function breakCopy(icon, seconds) {
   if (icon === 'eye') return { title: 'Look far away', text: `Let your eyes rest on something distant for ${seconds} seconds.`, done: 'Done. Nicely rested.' };
   if (icon === 'stretch') return { title: 'Stretch it out', text: `Stand tall and reach up for ${seconds} seconds.`, done: 'Done. Nice and loose.' };
-  if (icon === 'breath') return { title: 'Breathe slowly', text: `In through the nose, out through the mouth, for ${seconds} seconds.`, done: 'Done. Nice and calm.' };
+  if (icon === 'breath') return { title: 'Breathe slowly', text: `In through the nose, out slowly through the mouth, for ${seconds} seconds.`, done: 'Done. Nice and calm.' };
   return { title: 'Take a moment', text: `A short pause for ${seconds} seconds.`, done: 'Done. Welcome back.' };
 }
 
@@ -108,7 +108,7 @@ export function comboText(n) {
 
 // Rest breaks. Gentle suggestions, no medical claims.
 const REST_TIPS = {
-  eye: ['Look at something 20 feet away.', 'Let your gaze drift to the far wall or a window.', 'Blink slowly a few times.', 'Close your eyes and let your shoulders drop.'],
+  eye: ['Look at something about 6 metres away.', 'Let your gaze drift to the far wall or a window.', 'Blink slowly a few times.', 'Close your eyes and let your shoulders drop.'],
   stretch: ['Roll your shoulders back, slowly.', 'Reach up tall, then let your arms hang.', 'Stand up and shake out your hands.'],
   breath: ['Breathe in slowly, and out even slower.', 'Let your jaw and shoulders go soft.'],
   any: ['Look away from the screen for a moment.', 'Unclench your jaw. Drop your shoulders.', 'Take one slow breath.']
@@ -116,7 +116,7 @@ const REST_TIPS = {
 export function restTip(icon) {
   return pick(REST_TIPS[icon] || REST_TIPS.any);
 }
-export const REST_UI = { skip: 'Skip', skipKey: 'Esc', seconds: 'seconds', second: 'second', done: 'Welcome back', kicker: 'Rest break' };
+export const REST_UI = { skip: 'Skip', skipKey: 'Esc', seconds: 'seconds', second: 'second', done: 'Welcome back', kicker: 'Rest break', next: 'Next', step: 'Step', of: 'of' };
 export function breakSkippedLine() { return pick(['Short one. Half points, still counts.', 'Skipped the rest, but you started. Good.']); }
 export function breakOwedLine(seconds) { return `You owe me ${seconds} seconds of rest. Now is good.`; }
 

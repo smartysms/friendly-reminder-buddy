@@ -12,7 +12,7 @@ import { TGALoader } from 'three/addons/loaders/TGALoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { CharacterBase, disposeTree } from './characterBase.js';
 import { findHumanBones, facingYaw, HumanoidRig, H_CHANNELS } from './humanoid.js';
-import { STYLES, ACTION_DURATION, basePose, walkPose, walkAngle, actionTargets, clipEvents } from './modelMotion.js';
+import { STYLES, ACTION_DURATION, handsOnHips, basePose, walkPose, walkAngle, actionTargets, clipEvents } from './modelMotion.js';
 import { autoMapping, mergeMapping, describeEmotion, MAPPED_EMOTIONS } from '../../shared/naming.js';
 import { Spring, clamp, damp, lerp, DEG, rand } from '../common/util.js';
 import { dressCharacter } from './outfits.js';
@@ -116,6 +116,23 @@ const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 const _vals = {};
 
+/** Samples at which a looping height curve comes down to the ground. Nothing when it never rises by `min`. */
+export function landings(y, min) {
+  const lo = Math.min(...y); const hi = Math.max(...y);
+  const n = y.length; const out = [];
+  if (!(hi - lo > min)) return out;
+  const ground = lo + (hi - lo) * 0.12;
+  let air = hi;                                              // it has to have been well off the ground before
+  const start = y.indexOf(hi);
+  for (let k = 1; k <= n; k++) {
+    const i = (start + k) % n;
+    if (y[i] > ground) { air = Math.max(air, y[i]); continue; }
+    if (air > lo + (hi - lo) * 0.4) out.push(i);
+    air = lo;
+  }
+  return out;
+}
+
 export class ModelCharacter extends CharacterBase {
   constructor(asset, descriptor = {}) {
     super();
@@ -175,7 +192,10 @@ export class ModelCharacter extends CharacterBase {
     this.face = new Map();             // face key -> { value, target }
     this.blink = { next: rand(1.5, 4), t: -1, hold: 0 };
     this.mouthV = 0;
-    this.walkPhase = 0; this.lastStepIndex = 0;
+    this.walkPhase = 0; this.lastStepIndex = 0; this.cuedStep = -1; this.phaseRate = 0;
+    this.footLag = 0; this.hopLag = 0; this.cueing = null;
+    this.contacts = new Map();         // clip name -> [{ t, side }], when its feet meet the ground
+    this.walkContacts = null;
     this.lookObj = new THREE.Object3D();
     this.lookYaw = 0; this.lookPitch = 0;
 
@@ -347,6 +367,11 @@ export class ModelCharacter extends CharacterBase {
     for (const k of keys) if (!this.face.has(k)) this.face.set(k, { value: 0, target: 0 });
     this.walkMeasured = null;
     this.applyFit();
+    // how far the springs trail a moving target: damping / stiffness
+    this.hopLag = this.B.y.damping / this.B.y.stiffness;
+    this.footLag = this.rig && this.useBuiltin ? this.S.stiff[1] / this.S.stiff[0] : this.hopLag;
+    const walkClip = this.clipFor(this.mapping.walk.clip);
+    this.walkContacts = walkClip ? this.footContacts(walkClip) : null;
     this.setMood(this.mood);
     if (!this.action && !this.walk) this.startIdle(0.2);
   }
@@ -357,6 +382,7 @@ export class ModelCharacter extends CharacterBase {
   }
 
   /** How activities are played on this character: hands that reach, or props that float beside it. */
+  get poseTier() { return this.rig && this.useBuiltin ? 'body' : 'simple'; }
   get activityTier() { return this.rig && this.useBuiltin && !this.shortArms ? 'hands' : 'floating'; }
 
   /** What the settings screen and the import summary show about this character. */
@@ -420,7 +446,10 @@ export class ModelCharacter extends CharacterBase {
     return name;
   }
 
+  setPosing(on) { this.posing = !!on && this.poseTier === 'body'; if (!this.action && !this.walk) this.startIdle(0.4); }
+
   startIdle(fade = 0.25) {
+    if (this.posing) { this.stopClips(fade); return; }
     const idle = this.clipFor(this.mapping.idle.clip);
     if (idle) { if (this.curName !== idle) this.play(idle, { loop: true, fade }); } else this.stopClips(fade);
   }
@@ -472,6 +501,56 @@ export class ModelCharacter extends CharacterBase {
     return travel > 0.02 ? travel / (0.6 * T) : 0;
   }
 
+  /** The feet, one node per limb: from the human skeleton, else by name (paws and hooves of animals too). */
+  footNodes() {
+    if (this.rig) {
+      const out = ['left', 'right'].map((s) => ({ side: s === 'left' ? 'L' : 'R', o: this.rig.bones[`${s}Foot`] })).filter((f) => f.o);
+      if (out.length === 2) return out;
+    }
+    const limbs = new Map();
+    this.scene.traverse((o) => {
+      const n = String(o.name || '');
+      if (o.isMesh || !(this.rig ? /foot|ankle/i : /foot|paw|hoof|ankle|hand/i).test(n) || /ik|control|_end|pole/i.test(n)) return;
+      const left = /left|(^|[._\-\s])l([._\-\s\d]|$)/i.test(n); const right = /right|(^|[._\-\s])r([._\-\s\d]|$)/i.test(n);
+      if (left === right) return;
+      limbs.set(`${left ? 'L' : 'R'}${/hand/i.test(n) ? 'front' : 'foot'}`, { side: left ? 'L' : 'R', o });      // the last one found is the lowest
+    });
+    return [...limbs.values()];
+  }
+
+  /** When the feet of a clip meet the ground: played through once, watching each foot come down to its lowest level. */
+  footContacts(name) {
+    if (this.contacts.has(name)) return this.contacts.get(name);
+    const out = [];
+    this.contacts.set(name, out);
+    const feet = this.footNodes();
+    const a = this.clipAction(name);
+    if (!a || !feet.length) return out;
+    const T = a.getClip().duration; const N = 60;
+    const y = feet.map(() => []);
+    const v = new THREE.Vector3();
+    const hadClip = !!this.cur;
+    try {
+      this.mixer.stopAllAction();
+      a.reset(); a.setLoop(THREE.LoopRepeat, Infinity); a.setEffectiveTimeScale(1); a.setEffectiveWeight(1); a.play();
+      for (let i = 0; i < N; i++) {
+        a.time = (T * i) / N;
+        this.mixer.update(0);
+        this.motion.updateMatrixWorld(true);
+        feet.forEach((f, j) => y[j].push(this.motion.worldToLocal(f.o.getWorldPosition(v)).y));
+      }
+    } catch { return out; } finally {
+      this.mixer.stopAllAction();
+      this.cur = null; this.curName = null; this.fading = [];
+      if (hadClip) this.startIdle(0);
+    }
+    feet.forEach((f, j) => {
+      for (const i of landings(y[j], this.baseHeight * 0.02)) out.push({ t: (T * i) / N, side: f.side });
+    });
+    out.sort((p, q) => p.t - q.t);
+    return out;
+  }
+
   stride(angle) { return 4 * this.rig.legLength * Math.sin(angle * DEG) * this.fit.scale.x; }
 
   // ---- director interface ------------------------------------------------------------------
@@ -493,7 +572,7 @@ export class ModelCharacter extends CharacterBase {
   }
 
   onWalkStart(w) {
-    this.walkPhase = 0; this.lastStepIndex = 0;
+    this.walkPhase = 0; this.lastStepIndex = 0; this.cuedStep = -1; this.phaseRate = 0;
     const clip = this.clipFor(this.mapping.walk.clip);
     if (clip && !this.reducedMotion) {
       const mult = w.style === 'angry' ? 1.22 : w.style === 'sad' ? 0.82 : 1;
@@ -516,6 +595,11 @@ export class ModelCharacter extends CharacterBase {
         const reps = name === 'tantrum' || name === 'celebrate' ? 2 : (len < 1.15 && (name === 'sulk' || name === 'stomp' || name === 'rage' || name === 'greet') ? 2 : 1);
         a.clip = clipName;
         a.d = clamp((len * reps) / fast, 0.5, 4.8);
+        a.hits = [];                      // landings of the feet as a share of the action; both feet at once count once
+        for (let r = 0; r < reps; r++) for (const c of this.footContacts(clipName)) {
+          const u = (c.t + r * len) / fast / a.d;
+          if (u < 0.98 && !a.hits.some((h) => Math.abs(h - u) * a.d < 0.09)) a.hits.push(u);
+        }
         this.play(clipName, { loop: false, reps, fade: 0.18, timeScale: fast });
       } else if (!this.walk) this.stopClips(0.18);
       this.action = a;
@@ -592,13 +676,65 @@ export class ModelCharacter extends CharacterBase {
     const b = this.rig.bones[side === 'l' ? 'leftHand' : 'rightHand'];
     return b ? b.getWorldPosition(out) : null;
   }
+  handPoints(side, palm, elbow) {
+    if (this.activityTier !== 'hands') return 0;
+    const fore = this.rig.bones[side === 'l' ? 'leftLowerArm' : 'rightLowerArm'];
+    if (!fore || !this.handPosition(side, palm)) return 0;
+    fore.getWorldPosition(elbow);
+    const length = palm.distanceTo(elbow);
+    palm.lerp(elbow, -0.3);                             // the hand bone is the wrist: the palm is a little further on
+    return length * 0.2;
+  }
+
+  /**
+   * The hand as it is drawn: like handPoints, but `palm` is the middle of the hand's own mesh, for things that wrap
+   * around it. Returns how thick it is; how long for its thickness is in handShape. Measured once per hand.
+   */
+  handVolume(side, palm, elbow) {
+    const thick = this.handPoints(side, palm, elbow);
+    if (!thick) return 0;
+    const cache = this.volumes || (this.volumes = {});
+    if (!(side in cache)) { try { cache[side] = this.measureHand(side, thick); } catch { cache[side] = null; } }
+    const v = cache[side];
+    if (!v) return thick;
+    v.bone.localToWorld(palm.copy(v.centre));
+    this.handShape = v.long;
+    return thick * v.thick;
+  }
+  measureHand(side, thick) {
+    const bone = this.rig.bones[side === 'l' ? 'leftHand' : 'rightHand'];
+    const mine = new Set(); bone.traverse((o) => mine.add(o));
+    const pts = []; const p = new THREE.Vector3();
+    this.scene.updateMatrixWorld(true);
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.visible || !o.geometry || o.userData.outfit) return;
+      const at = o.geometry.attributes.position; if (!at) return;
+      const si = o.geometry.attributes.skinIndex; const sw = o.geometry.attributes.skinWeight;
+      if (!(o.isSkinnedMesh && si)) return;                 // a rigid mesh in the hand is something it holds
+      const ours = o.skeleton.bones.map((b) => mine.has(b));
+      if (!ours.includes(true)) return;
+      for (let i = 0; i < at.count; i++) {
+        let w = 0; for (let c = 0; c < 4; c++) if (ours[si.getComponent(i, c)]) w += sw.getComponent(i, c);
+        if (w < 0.6) continue;
+        o.getVertexPosition(i, p); o.localToWorld(p); pts.push(p.clone());
+      }
+    });
+    if (pts.length < 12) return null;
+    const box = new THREE.Box3().setFromPoints(pts); const centre = box.getCenter(new THREE.Vector3());
+    const along = centre.clone().sub(bone.getWorldPosition(new THREE.Vector3())).normalize();
+    let across = 0; let length = 0;
+    for (const q of pts) { q.sub(centre); const a = q.dot(along); length += a * a; across += q.lengthSq() - a * a; }
+    const r = clamp((1.3 * Math.sqrt(across / pts.length)) / thick, 0.6, 2.6);
+    return { bone, centre: bone.worldToLocal(centre), thick: r, long: clamp((1.6 * Math.sqrt(length / pts.length)) / (r * thick), 0.9, 1.9) };
+  }
 
   // ---- animation ---------------------------------------------------------------------------
 
   emit(name, payload) {
     if ((name === 'steam' || name === 'huff') && !this.effectsEnabled(this.mood)) return;
-    this.events.emit(name, payload);
+    if (this.cueing != null) this.cue(name, payload, this.cueing); else this.events.emit(name, payload);
   }
+  emitCue(name, payload, wait) { this.cueing = wait; this.emit(name, payload); this.cueing = null; }
 
   /** Fills Ht / Bt (targets) for this frame from mood, walk, action and the activity overlay. */
   computeTargets() {
@@ -619,6 +755,25 @@ export class ModelCharacter extends CharacterBase {
       if (g.armsUp) {
         const k = g.armsUp; const top = this.S.raise === 0 ? 20 : lerp(-72, -30, this.bigHead);
         for (const p of ['l', 'r']) { H[`${p}Down`] = lerp(H[`${p}Down`], top, k); H[`${p}Twist`] = lerp(H[`${p}Twist`], -90, k); H[`${p}Elbow`] = lerp(H[`${p}Elbow`], this.S.raise === 0 ? 70 : 8, k); H[`${p}Swing`] = lerp(H[`${p}Swing`], 0, k); H[`${p}Fwd`] = lerp(H[`${p}Fwd`], 24 * this.bigHead, k); }
+      }
+      if (g.shrug || g.shoulderBack) {
+        const up = g.shrug || 0; const back = g.shoulderBack || 0; const m = this.S.raise === 0 ? 0.4 : 1;
+        for (const p of ['l', 'r']) { H[`${p}Down`] -= 13 * up * m; H[`${p}Swing`] -= 20 * back * m; H[`${p}Elbow`] += 14 * up * m; }
+        H.spineX -= 4 * back; B.y += 0.006 * up * this.baseHeight;
+      }
+      const hips = Math.max(g.handsHips || 0, g.handsBack || 0);
+      if (hips && this.S.raise !== 0) {                          // a modest style keeps its hands folded in front
+        handsOnHips(H, hips);
+        for (const p of ['l', 'r']) H[`${p}Swing`] -= 16 * (g.handsBack || 0);
+      }
+      if (g.lunge && this.rig && this.useBuiltin) {
+        // one leg forward and bent, the other back and straight; the hips sink until both feet are down
+        const k = Math.abs(g.lunge) * (this.S.lift ? 1 : 0.45); const [f, b] = g.lunge > 0 ? ['l', 'r'] : ['r', 'l'];
+        const fl = 28 * k; const fk = 32 * k; const bl = -20 * k; const bk = 3 * k;
+        H[`${f}Leg`] += fl; H[`${f}Knee`] += fk; H[`${f}Foot`] += fl - fk;
+        H[`${b}Leg`] += bl; H[`${b}Knee`] += bk; H[`${b}Foot`] += bl - bk;
+        const { thigh, shin } = this.rig; const c = (d) => Math.cos(d * DEG);
+        B.y -= thigh + shin - Math.max(thigh * c(fl) + shin * c(fl - fk), thigh * c(bl) + shin * c(bl - bk));
       }
       if (g.march) {
         const s = Math.sin(g.marchPhase || 0); const m = g.march * (this.S.lift ? 1 : 0.35);
@@ -696,6 +851,8 @@ export class ModelCharacter extends CharacterBase {
   update(dt) {
     if (this.disposed) return;
     this.time += dt;
+    this.setHorizon(dt);
+    const phase0 = this.walkPhase;
     if (this.walk) {
       const w = this.walk;
       const mult = w.style === 'angry' ? 1.22 : w.style === 'sad' ? 0.82 : 1;
@@ -703,11 +860,13 @@ export class ModelCharacter extends CharacterBase {
       const moved = this.advanceWalk(dt, speed);
       if (this.rig && this.useBuiltin && !w.clip) this.walkPhase += (moved / Math.max(0.05, this.stride(walkAngle(this, w.style)))) * Math.PI * 2;
       else this.walkPhase += (moved / Math.max(0.1, 0.3 * this.height)) * Math.PI;
+      if (dt > 0) this.phaseRate = (this.walkPhase - phase0) / dt;
       if (w.s >= w.dist - 1e-4) this.finishWalk();
     }
     this.advanceTurn(dt);
     if (this.action) {
       this.action.t += dt;
+      this.stepVoices(this.action, this.action.t >= this.action.d);
       if (this.action.t >= this.action.d) { this.computeTargets(); this.stopAction(); }
     }
     this.updateLook(dt);

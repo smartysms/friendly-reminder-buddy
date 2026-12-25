@@ -24,7 +24,7 @@ async function boot() {
   api.onCancel((c) => director.cancel((c && c.reason) || 'cancelled'));
   api.onCursor((c) => director.setCursor(c));
   if (api.onHotkey) api.onHotkey((k) => director.hotkey(k && k.kind));
-  if (api.onSound) api.onSound((s) => director.playSound(s && s.name));
+  if (api.onSound) api.onSound((s) => director.playSound(s || {}));
   api.onRelease(() => { director.stop(); director.stage.dispose(); });
   api.onConfig((c) => { director.applyConfig(c).catch((err) => api.log('error', String(err))); });
   window.addEventListener('resize', () => director.resize(window.innerWidth, window.innerHeight));

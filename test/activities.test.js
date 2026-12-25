@@ -115,7 +115,7 @@ test('defaults: the new built-in reminders exist, are switched off and follow th
     assert.equal(r.activity, r.id);
     assert.equal(r.title, a.title);
     assert.equal(r.message, a.message);
-    assert.equal(r.breakSec, 0);
+    assert.equal(r.breakSec, { brush: 120, hands: 50, breathe: 60, walk: 180 }[r.id] || 0);
     assert.ok(/^[\x20-\x7E]+$/.test(r.title + r.message), `non-ASCII text in ${r.id}`);
   }
   const fixed = (id) => [byId[id].type, byId[id].times];

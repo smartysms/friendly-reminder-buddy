@@ -1,7 +1,7 @@
 // Reminder Buddy scheduler.
 //
 // Pure logic: no timers, no Electron, and it never reads the clock itself. The
-// only import is the activity catalog, which is plain data. Every method
+// only imports are the activity catalog and the water sums, plain data and pure functions. Every method
 // receives the current time as epoch milliseconds, so the whole thing can be
 // driven by tests. Local calendar maths (fixed-time reminders, day keys for the
 // streak) goes through `new Date(ms)` getters.
@@ -9,6 +9,7 @@
 // Nothing here knows about windows or the desktop: a phone could run the same
 // reminders and state from this file and defaults.js alone.
 import { ACTIVITY_IDS, getActivity, activityFor } from './activities.js';
+import { waterStatus, sanitizeWaterLog, inWaterWindow, nextWaterStart } from './water.js';
 
 export const SCHEMA_VERSION = 1;
 
@@ -56,7 +57,7 @@ export function defaultReminders() {
       icon: 'water',
       enabled: true,
       type: 'interval',
-      intervalMin: 60,
+      intervalMin: 100,          // eight glasses between 08:00 and 21:00, see water.js
       times: [],
       awayPolicy: 'keep',
       lateSkipMin: 0,
@@ -66,8 +67,8 @@ export function defaultReminders() {
     },
     {
       id: 'stretch',
-      title: 'Stretch and fix your posture',
-      message: 'Stand up, roll your shoulders and reach for the ceiling.',
+      title: 'Stretch a little',
+      message: 'Stand up and stretch with me for one minute.',
       icon: 'stretch',
       enabled: true,
       type: 'interval',
@@ -75,14 +76,14 @@ export function defaultReminders() {
       times: [],
       awayPolicy: 'reset',
       lateSkipMin: 0,
-      breakSec: 30,
+      breakSec: 60,
       builtin: true,
       activity: 'stretch',
     },
     {
       id: 'face',
       title: 'Wash your face',
-      message: 'A splash of cool water makes a fresh start.',
+      message: 'A splash of lukewarm water makes a fresh start.',
       icon: 'face',
       enabled: true,
       type: 'interval',
@@ -118,6 +119,7 @@ export function defaultReminders() {
  * vitamins and eye drops come without any time: the user sets their own.
  * [id (also the activity), schedule, away policy]
  */
+const EXTRA_BREAKS = { brush: 120, hands: 50, breathe: 60, walk: 180 };       // the guided ones, in seconds
 const EXTRA_REMINDERS = [
   ['brush', ['08:00', '22:00'], 'keep'],
   ['lotion', ['21:30'], 'keep'],
@@ -155,7 +157,7 @@ export function extraReminders(iconFor = (name) => name) {
       times: fixed ? [...schedule] : [],
       awayPolicy,
       lateSkipMin: fixed ? (a.gentle ? 120 : 60) : 0,
-      breakSec: 0,
+      breakSec: EXTRA_BREAKS[id] || 0,
       builtin: true,
       activity: id,
     });
@@ -440,6 +442,7 @@ export function sanitizeState(raw, reminders, now) {
     lastVisitEnd: isNum(src.lastVisitEnd) ? src.lastVisitEnd : null,
     returnedAt: isNum(src.returnedAt) ? src.returnedAt : null,
     lastTick: isNum(src.lastTick) ? src.lastTick : null,
+    water: sanitizeWaterLog(src.water),
     history,
   };
 }
@@ -487,13 +490,51 @@ export class Scheduler {
     return null;
   }
 
+  // -- water ----------------------------------------------------------------
+  // Only with a water profile in the settings: today's glasses count toward a goal, and a day that reached it,
+  // or an hour outside the user's drinking day, asks for no more.
+
+  _isWater(def) {
+    const a = this.settings.water ? activityFor(def) : null;
+    return !!a && a.id === 'water';
+  }
+
+  water(now) {
+    return this.settings.water ? waterStatus(this.settings.water, this.state.water, dayKey(now), now) : null;
+  }
+
+  /** Earliest moment this reminder may ask (0: any time). */
+  _notBefore(def, now) {
+    if (!this._isWater(def)) return 0;
+    const w = this.settings.water;
+    if (this.water(now).reached) {
+      const d = new Date(now);
+      return nextWaterStart(w, new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - 1);
+    }
+    return inWaterWindow(w, now) ? 0 : nextWaterStart(w, now);
+  }
+
+  /** Counts a glass (or takes the last one back). Returns the new standing with `reachedNow`. */
+  addWater(count, now) {
+    if (!this.settings.water) return null;
+    const before = this.water(now);
+    const today = dayKey(now);
+    const log = this.state.water.day === today ? this.state.water : { day: today, entries: [] };
+    if (count < 0) log.entries.pop();
+    else if (log.entries.length < 60) log.entries.push({ at: now, ml: this.settings.water.glassMl });
+    this.state.water = log;
+    const after = this.water(now);
+    if (after.reached) for (const def of this.reminders) if (this._isWater(def)) this.state.reminders[def.id].refusals = 0;
+    return { ...after, reachedNow: after.reached && !before.reached };
+  }
+
   /** Enabled reminders that are due, in the order they should be shown. */
   _dueList(now) {
     const due = [];
     this.reminders.forEach((def, index) => {
       if (!def.enabled) return;
       const e = this.state.reminders[def.id];
-      if (!e || e.nextDue == null || e.nextDue > now) return;
+      if (!e || e.nextDue == null || e.nextDue > now || this._notBefore(def, now) > now) return;
       due.push({ def, index, nextDue: e.nextDue });
     });
     due.sort((a, b) => {
@@ -674,6 +715,7 @@ export class Scheduler {
     let milestone = null;
     let badge = null;
     let stays = false;
+    let water = null;
     const gentle = isGentleReminder(def);       // wording only: the ladder is the same for every reminder
     const cap = MAX_REFUSALS;
     if (e.refusals > cap) e.refusals = cap;
@@ -714,9 +756,13 @@ export class Scheduler {
       st.points += pointsAwarded;
       st.totalYes += 1;
       this._bump('yes', now);
+      if (this._isWater(def)) water = this.addWater(1, now);
     } else if (kind === 'no') {
       const wasStaying = act.stay === true;
-      e.refusals = Math.min(cap, e.refusals + 1);
+      // nobody is pushed to drink past the goal, or against a doctor's limit
+      const calm = this._isWater(def) && (this.settings.water.restricted || this.water(now).reached);
+      e.refusals = calm ? 0 : Math.min(cap, e.refusals + 1);
+      if (calm) act.stay = false;
       st.combo = 0;
       const wantStay = typeof stay === 'boolean' ? stay : cfg.stayAtMax;
       stays = wantStay && e.refusals >= MAX_LEVEL;
@@ -761,6 +807,7 @@ export class Scheduler {
       gentle,
       lastYesAt: e.lastYesAt == null ? null : e.lastYesAt,   // after this answer
       prevYesAt,                                             // the Yes before this visit, if any
+      water,                                                 // after a Yes to water: see waterStatus()
     };
   }
 
@@ -843,6 +890,15 @@ export class Scheduler {
     if (isNum(now)) this._fixFarAhead(now);
   }
 
+  /** Asks once more in `min` minutes, sooner than the schedule would (sunscreen outdoors). */
+  followUp(reminderId, min, now) {
+    const e = this.state.reminders[String(reminderId)];
+    if (!e || !(min > 0)) return false;
+    const at = now + min * MIN;
+    if (e.nextDue == null || e.nextDue > at) e.nextDue = at;
+    return true;
+  }
+
   /** Puts a reminder on a given anger level (preview and tests). */
   setLevel(reminderId, level) {
     const e = this.state.reminders[String(reminderId)];
@@ -888,6 +944,7 @@ export class Scheduler {
       lastVisitEnd: st.lastVisitEnd,
       returnedAt: st.returnedAt,
       lastTick: st.lastTick,
+      water: { day: st.water.day, entries: st.water.entries.map((x) => ({ ...x })) },
       history,
     };
   }
@@ -913,6 +970,7 @@ export class Scheduler {
       milestones: [...MILESTONES],
       maxLevel: MAX_LEVEL,
       activeStay: !!(this.active && this.active.stay),
+      water: this.water(now),
       today: t ? { yes: t.yes, no: t.no, snooze: t.snooze } : { yes: 0, no: 0, snooze: 0 },
       items: this.reminders.map((def) => {
         const e = st.reminders[def.id];
@@ -920,7 +978,7 @@ export class Scheduler {
         const cap = MAX_LEVEL;
         return {
           id: def.id,
-          nextDue: e ? e.nextDue : null,
+          nextDue: e && e.nextDue != null ? Math.max(e.nextDue, this._notBefore(def, now)) : null,
           refusals: e ? Math.min(e.refusals, cap) : 0,
           enabled: def.enabled,
           lastYesAt: e && e.lastYesAt != null ? e.lastYesAt : null,

@@ -19,7 +19,7 @@ export function createActivities(S) {
   for (const a of ACTIVITIES) {
     const row = h('div', { class: 'actrow', dataset: { activity: a.id } });
     const doIt = Button({ label: 'Do it', icon: 'play', kind: 'soft', small: true, title: `${a.name}: play the animation`, onClick: () => S.play(row, async ({ ch, step, wait }) => {
-      pv.setCaption({ kicker: a.name, line: a.doing, follow: a.gentle ? 'Gentle wording, set times only, and it shows when you last confirmed.' : '' });
+      pv.setCaption({ kicker: a.name, line: pv.activity.can(a) ? a.doing : 'This one needs hands, so this character skips it.', follow: a.gentle ? 'Gentle wording, set times only, and it shows when you last confirmed.' : '' });
       ch.setMood('happy');
       const done = await step(pv.activity.perform(a));
       if (done) { ch.setMood('content'); await wait(0.5); }

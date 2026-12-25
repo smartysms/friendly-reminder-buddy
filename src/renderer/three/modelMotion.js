@@ -97,12 +97,17 @@ export function walkAngle(c, style) {
 export function walkPose(c, H, B) {
   const w = c.walk; const style = w.style; const S = c.S;
   if (c.reducedMotion) return;
-  const step = (idx) => { if (idx !== c.lastStepIndex) { c.lastStepIndex = idx; c.emit('footstep', { style }); } };
-  if (w.clip) {                                             // the clip moves the body; steps are counted from clip time
-    const a = c.cur;
-    if (a) step(Math.floor((a.time / a.getClip().duration) * 2 + 0.25));
-    return;
-  }
+  if (w.clip) { clipSteps(c, style); return; }              // the clip moves the body
+  // half a cycle per step; `at` is the phase of a landing. The limbs follow their targets through springs, so
+  // the foot is down a moment (footLag) after the target pose says so.
+  const steps = (at) => {
+    const rate = Math.max(1e-3, c.phaseRate || 0);          // radians per second at this moment
+    const seen = c.walkPhase - rate * c.footLag;
+    const next = c.lastStepIndex;
+    const wait = (at + next * Math.PI - seen) / rate;
+    if (wait <= c.horizon && c.cuedStep !== next) { c.cuedStep = next; c.cue('footstep', { style, side: next % 2 ? 'R' : 'L' }, wait); }
+    if (wait <= 0) { c.lastStepIndex = next + 1; c.emit('footstep', { style }); }
+  };
   const ph = c.walkPhase;
   if (c.rig && c.useBuiltin) {
     const A = walkAngle(c, style);
@@ -123,7 +128,7 @@ export function walkPose(c, H, B) {
     if (style === 'happy') B.y += Math.abs(co) * 0.025 * c.baseHeight * k * S.bounce;
     if (style === 'angry') H.spineX += 5;
     if (style === 'sad') H.headX += 6;
-    step(Math.floor((ph + Math.PI / 2) / Math.PI));
+    steps(Math.PI / 2);                                     // a leg stretched out in front: heel strike
     return;
   }
   // no usable legs: a glide with little hops
@@ -132,14 +137,46 @@ export function walkPose(c, H, B) {
   B.pitch += style === 'sad' ? 8 : 5;
   B.lean += Math.sin(ph) * 3;
   B.squash += (Math.abs(Math.sin(ph)) - 0.5) * 0.06;
-  step(Math.floor(ph / Math.PI));
+  steps(Math.PI);                                           // the bottom of each hop
+}
+
+/**
+ * Steps of a walk that comes with the model: `walkContacts` says when each foot of the clip meets the ground
+ * (measured from the skeleton). Without recognisable feet two even steps per cycle are the best guess.
+ */
+function clipSteps(c, style) {
+  const a = c.cur; const w = c.walk;
+  if (!a) return;
+  const T = a.getClip().duration;
+  const speed = Math.max(0.05, Math.abs(a.getEffectiveTimeScale()));
+  const list = c.walkContacts && c.walkContacts.length ? c.walkContacts : [{ t: T * 0.25, side: 'L' }, { t: T * 0.75, side: 'R' }];
+  w.steps = w.steps || list.map(() => -1);
+  list.forEach((s, i) => {
+    const wait = ((((s.t - a.time) % T) + T) % T) / speed;
+    if (wait > c.horizon || c.time - w.steps[i] < (T / speed) * 0.5) return;       // not yet, or already announced
+    w.steps[i] = c.time;
+    c.cue('footstep', { style, side: s.side }, wait);
+    c.emit('footstep', { style });
+  });
 }
 
 // ---- events for native clips, so effects and sounds still land -----------------------------------
 
 export function clipEvents(c, a) {
   const u = a.t / a.d;
-  const at = (u0, key, name, payload) => { if (u >= u0 && !a.fired.has(key)) { a.fired.add(key); c.emit(name, payload); } };
+  const at = (u0, key, name, payload) => {
+    const wait = (u0 - u) * a.d;
+    if (wait <= c.horizon && !a.fired.has(`cue-${key}`)) { a.fired.add(`cue-${key}`); c.emitCue(name, payload, wait); }
+    if (u >= u0 && !a.fired.has(key)) { a.fired.add(key); c.emit(name, payload); }
+  };
+  // where the feet of this clip really come down, if they leave the ground at all
+  const hits = a.hits || [];
+  if (hits.length && ['stomp', 'rage', 'tantrum', 'cheer', 'celebrate'].includes(a.name)) {
+    const joy = a.name === 'cheer' || a.name === 'celebrate';
+    if (joy) at(Math.max(0.05, hits[0] - 0.25), 'apex', 'apex'); else at(0.06, 'steam', 'steam');
+    hits.forEach((h, i) => at(h, `hit${i}`, joy ? 'land' : 'stomp', { strength: a.name === 'stomp' ? 1 : a.name === 'rage' ? 1.2 : a.name === 'tantrum' ? 1.4 : 0.8 }));
+    return;
+  }
   switch (a.name) {
     case 'cheer': at(0.3, 'apex', 'apex'); at(0.62, 'land', 'land', { strength: 0.8 }); break;
     case 'celebrate': at(0.2, 'apex', 'apex'); at(0.6, 'apex2', 'apex'); at(0.8, 'land', 'land', { strength: 1 }); break;
@@ -158,7 +195,11 @@ export function clipEvents(c, a) {
 export function actionTargets(c, a, H, B) {
   const u = clamp(a.t / a.d, 0, 1); const t = a.t; const h = c.baseHeight; const S = c.S;
   const env = (i = 0.16, o = 0.2) => smoothstep(0, i, u) * (1 - smoothstep(1 - o, 1, u));
-  const at = (u0, key, fn) => { if (u >= u0 && !a.fired.has(key)) { a.fired.add(key); fn(); } };
+  const at = (u0, key, fn) => {
+    const wait = (u0 - u) * a.d;
+    if (wait <= c.horizon && !a.fired.has(`cue-${key}`)) { a.fired.add(`cue-${key}`); c.cueing = wait; fn(); c.cueing = null; }      // emit() announces
+    if (u >= u0 && !a.fired.has(key)) { a.fired.add(key); fn(); }
+  };
   const still = c.reducedMotion;
   const modest = S.raise === 0;
   const jumpK = still ? 0 : S.jump;
@@ -180,7 +221,8 @@ export function actionTargets(c, a, H, B) {
     if (!builtin) B.y += lift * (soft ? 0.025 : 0.07) * h;
     const hit = smoothstep(u0, u0 + 0.02, u) * (1 - smoothstep(u0 + 0.02, u0 + 0.1, u));
     if (!soft) { B.squash -= 0.12 * hit * strength; H.crouch += 8 * hit * strength; }
-    if (!still) at(u0, key, () => c.emit(soft ? 'footstep' : 'stomp', soft ? { style: 'tap' } : { strength }));
+    // the leg trails its target by footLag, so that is when it hits the floor
+    if (!still) at(u0 + c.footLag / a.d, key, () => c.emit(soft ? 'footstep' : 'stomp', soft ? { style: 'tap' } : { strength }));
   };
   switch (a.name) {
     case 'greet': case 'waveBye': {
@@ -224,7 +266,7 @@ export function actionTargets(c, a, H, B) {
         const land = smoothstep(u1, u1 + 0.02, u) * (1 - smoothstep(u1 + 0.02, u1 + 0.09, u));
         H.crouch += 16 * land; B.squash -= 0.14 * land;
         at((u0 + u1) / 2, `apex${i}`, () => { if (i < 2) c.emit('apex'); });
-        at(u1, `land${i}`, () => c.emit('land', { strength: i === 0 ? 1 : 0.6 }));
+        at(u1 + c.hopLag / a.d, `land${i}`, () => c.emit('land', { strength: i === 0 ? 1 : 0.6 }));
       });
       if (big && !still) { const sp = smoothstep(0.44, 0.72, u); c.spin = sp < 1 ? sp * Math.PI * 2 : 0; }
       armsUp(smoothstep(0.08, 0.2, u) * (1 - smoothstep(0.88, 1, u)), c.style === 'robot' ? 0 : 9);
@@ -310,7 +352,7 @@ export function actionTargets(c, a, H, B) {
         if (j > 0) { H.lKnee += 30; H.rKnee += 30; H.lLeg += 14; H.rLeg += 14; }
         const hit = smoothstep(u0 + 0.17, u0 + 0.19, u) * (1 - smoothstep(u0 + 0.19, u0 + 0.26, u));
         B.squash -= 0.15 * hit; H.crouch += (jumpK ? 14 : 8) * hit;
-        if (!still) at(u0 + 0.17, `s${i}`, () => c.emit('stomp', { strength: 1.4 }));
+        if (!still) at(u0 + 0.17 + c.hopLag / a.d, `s${i}`, () => c.emit('stomp', { strength: 1.4 }));
       }
       at(0.55, 'steam2', () => c.emit('steam'));
       break;

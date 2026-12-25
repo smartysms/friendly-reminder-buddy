@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('buddy', {
   pause: call('schedule:pause'),
   setDnd: call('schedule:dnd'),
   resetProgress: call('progress:reset'),
+  addWater: call('water:add'),
   characters: {
     list: call('characters:list'),
     pick: call('characters:pick'),

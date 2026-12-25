@@ -14,7 +14,9 @@ export class CharacterBase {
   constructor() {
     this.root = new THREE.Group();
     this.root.name = 'character-root';
-    this.events = makeEmitter();       // footstep, stomp, apex, land, huff, steam
+    this.events = makeEmitter();       // footstep, stomp, apex, land, huff, steam; and 'cue', see cue()
+    this.lead = 0;                     // seconds a sound has to be known before the pose it belongs to
+    this.horizon = 0.03;               // the same plus the length of a frame; set every update
     this.height = 1;                   // standing height in world units
     this.mood = 'neutral';
     this.lookTarget = null;            // world-space point the character looks at, or null
@@ -109,6 +111,30 @@ export class CharacterBase {
     return Math.sin(Math.PI * k);     // 0..1..0, handy for a little hop
   }
 
+  // ---- sound, on the clock of the animation ------------------------------------------------------
+  // The speakers are later than the screen. So everything audible is announced by a 'cue' event shortly before
+  // its pose is drawn ({ name, in: seconds from this frame, ... }), read off the animation itself; the plain
+  // event of the same name still fires at the pose, for dust, shock waves and the like.
+
+  setHorizon(dt) { this.horizon = this.lead + dt * 1.5; }
+  cue(name, payload, wait = 0) { this.events.emit('cue', { ...payload, name, in: Math.max(0, wait) }); }
+
+  /** The words that go with the current action, timed on its clock. Interrupting the action ends them. */
+  speak(voices) {
+    const list = [...voices].sort((a, b) => a.at - b.at);
+    const a = this.action;
+    // with reduced motion the action is cut short: there is no movement to follow, so it is simply spoken
+    if (!a || this.reducedMotion) { for (const v of list) this.cue('voice', { voice: v }, v.at); return; }
+    a.voices = list; a.said = 0;
+  }
+  /** Call after the action's clock moved. `all` when it ends by itself and its last words are still to come. */
+  stepVoices(a, all = false) {
+    while (a.voices && a.said < a.voices.length && (all || a.voices[a.said].at - a.t <= this.horizon)) {
+      const v = a.voices[a.said]; a.said += 1;
+      this.cue('voice', { voice: v }, v.at - a.t);
+    }
+  }
+
   /** One-shot body action. Resolves when it is over. */
   act(name) { return Promise.resolve(name); }
   /** Stops the current one-shot at once. */
@@ -125,6 +151,11 @@ export class CharacterBase {
     return out.set(this.root.position.x, this.height, 0);
   }
   // ---- activities: where things are on the body, and hands that can reach ----------------------
+
+  /** 'body': has a neck, arms and legs that can take a pose. 'simple': the whole figure tips, bobs and squashes. */
+  get poseTier() { return 'simple'; }
+  /** While a routine runs, poses replace the model's own idle clip. */
+  setPosing(_on) {}
 
   /** 'hands': arms reach for props. 'floating': props float beside the character. */
   get activityTier() { return 'floating'; }
@@ -151,6 +182,8 @@ export class CharacterBase {
   /** Nearest point to `target` (world) the hand of that side ('l' | 'r') can get to. */
   clampReach(_side, target, out = new THREE.Vector3()) { return out.copy(target); }
   handPosition(_side, _out) { return null; }
+  /** Puts the palm centre and elbow of one hand (world) in `palm` and `elbow`; returns how thick the hand is, 0 without hands. */
+  handPoints(_side, _palm, _elbow) { return 0; }
 
   /** Rough silhouette for hit testing, in world units around the root. */
   bounds() {

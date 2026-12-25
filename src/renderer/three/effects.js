@@ -458,6 +458,31 @@ export class Effects {
     });
   }
 
+  /**
+   * One of everything, to be drawn once while nobody can see it: the graphics card then has every shader and
+   * texture ready, and the first stomp does not freeze the picture while its sound plays on. The set is kept,
+   * because a shader is thrown away with the last thing that uses it.
+   */
+  warm(on) {
+    if (on && !this.warmSet) {
+      const g = this.warmSet = new THREE.Group();
+      for (const tex of Object.values(this.tex)) g.add(this.sprite(tex, { opacity: 0.01 }));
+      const flat = new THREE.PlaneGeometry(1, 1);
+      g.add(new THREE.Mesh(flat, new THREE.MeshBasicMaterial({ map: this.tex.ring, transparent: true, depthWrite: false, toneMapped: false })));
+      g.add(new THREE.Mesh(flat, new THREE.MeshStandardMaterial({ color: 0x4a4658, roughness: 1, metalness: 0, emissive: 0x000000 })));
+      g.traverse((o) => { o.layers.set(LAYER_FX); o.frustumCulled = false; });
+      g.position.y = 0.3; g.scale.setScalar(0.01);
+      this.group.add(g);
+    }
+    if (this.warmSet) this.warmSet.visible = on;
+    const c = this.conf;
+    if (on && !c.parts.length) {
+      c.dummy.position.set(0, 0.3, 0); c.dummy.scale.setScalar(0.001); c.dummy.updateMatrix();
+      c.mesh.setMatrixAt(0, c.dummy.matrix); c.mesh.setColorAt(0, c.color.setHex(0xffffff));
+      c.mesh.count = 1; c.mesh.instanceMatrix.needsUpdate = true;
+    } else if (!on && !c.parts.length) c.mesh.count = 0;
+  }
+
   get busy() { return this.items.length > 0 || this.conf.parts.length > 0; }
 
   update(dt) {

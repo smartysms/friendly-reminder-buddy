@@ -181,8 +181,9 @@ export class Blackout {
       if (!w.win.isDestroyed()) w.win.webContents.send('blackout:begin', { startedAt: s.startedAt, endsAt: s.endsAt, now: Date.now() });
     }
     try { s.blockerId = powerSaveBlocker.start('prevent-display-sleep'); } catch { s.blockerId = null; }
-    try { s.escRegistered = globalShortcut.register('Escape', () => this.escape()); } catch { s.escRegistered = false; }
-    if (!s.escRegistered) this.log('Esc is taken by another program; Skip and the timers still end the break');
+    // a test parked off the desktop must not take the key away from whoever is working
+    try { s.escRegistered = !s.dev.offscreen && globalShortcut.register('Escape', () => this.escape()); } catch { s.escRegistered = false; }
+    if (!s.escRegistered && !s.dev.offscreen) this.log('Esc is taken by another program; Skip and the timers still end the break');
     const total = FADE_IN_MS + s.job.seconds * 1000;
     if (!s.dev.noEndTimer) s.timers.end = setTimeout(() => this.finish('completed'), total);
     s.timers.watchdog = setTimeout(() => {

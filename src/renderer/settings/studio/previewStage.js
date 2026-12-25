@@ -131,7 +131,7 @@ export class PreviewStage {
 
   applySound() {
     const on = this.soundSettings.enabled && !this.muted;
-    this.sound.configure({ enabled: on, volume: Math.min(0.7, this.soundSettings.volume) });
+    this.sound.configure({ enabled: on, volume: this.soundSettings.volume });
     this.soundBtn.setAttribute('aria-pressed', String(on));
     this.soundBtn.classList.toggle('is-off', !on);
   }
@@ -224,18 +224,18 @@ export class PreviewStage {
     const ch = this.character; const fx = this.effects; const snd = this.sound;
     const v = new THREE.Vector3();
     this.unbind = [
-      ch.events.on('footstep', (e) => { snd.footstep(e && e.style); if (e && e.style === 'angry') fx.dust(v.set(ch.root.position.x, 0, 0), 2); }),
+      ch.events.on('cue', (e) => snd.body(e)),          // everything audible, a moment before its pose
+      ch.events.on('footstep', (e) => { if (e && e.style === 'angry') fx.dust(v.set(ch.root.position.x, 0, 0), 2); }),
       ch.events.on('stomp', (e) => {
         const s = (e && e.strength) || 1;
         fx.shockwave(v.set(ch.root.position.x, 0, 0.05), s);
         if (!this.reducedMotion) this.stage.shake(0.012 * s);
-        snd.stomp(s);
         if (s > 1.2) this.shakeCaption(true);
       }),
-      ch.events.on('apex', () => { fx.confetti(ch.topPosition(v), { count: 120 }); fx.sparkles(ch.topPosition(v), 6); snd.whoosh(); }),
-      ch.events.on('land', (e) => { snd.land((e && e.strength) || 1); fx.dust(v.set(ch.root.position.x, 0, 0), 3); }),
-      ch.events.on('huff', (e) => { ch.headPosition(v); fx.huff(v, 1, !!(e && e.soft)); snd.huff(!!(e && e.soft)); }),
-      ch.events.on('steam', () => { fx.steam(ch.headPosition(v), (ch.headRadius || 0.3) * 0.95); snd.steam(); })
+      ch.events.on('apex', () => { fx.confetti(ch.topPosition(v), { count: 120 }); fx.sparkles(ch.topPosition(v), 6); }),
+      ch.events.on('land', () => { fx.dust(v.set(ch.root.position.x, 0, 0), 3); }),
+      ch.events.on('huff', (e) => { ch.headPosition(v); fx.huff(v, 1, !!(e && e.soft)); }),
+      ch.events.on('steam', () => { fx.steam(ch.headPosition(v), (ch.headRadius || 0.3) * 0.95); })
     ];
   }
 
@@ -286,6 +286,7 @@ export class PreviewStage {
       this.pullW = 1;
       this.zoom = 1; this.zoomTarget = 1; this.theta = 0; this.thetaTarget = 0;
       this.fit();
+      this.sound.setCharacter(descriptor, character.style);
       this.bindCharacter();
       if (this.activity.setCharacter) this.activity.setCharacter(character); else this.activity.character = character;
       this.setLoading(false);
@@ -430,6 +431,7 @@ export class PreviewStage {
         }
         this.updateLook();
         this.stage.rimResponse = ch.lightResponse || 1;
+        ch.lead = this.sound.lead();
         this.activity.update(dt);
         ch.update(dt);
         this.stage.setFocus(ch.root.position.x);
@@ -514,7 +516,7 @@ export class PreviewStage {
     try { this.performer.calm(); this.effects.clear(); } catch { /* scene is going away */ }
     this.dropCharacter();
     try { this.stage.dispose(); } catch (err) { this.log(`stage dispose: ${err}`); }
-    try { if (this.sound.ctx) this.sound.ctx.close(); } catch { /* audio never started */ }
+    this.sound.dispose();
     this.el.remove();
   }
 }

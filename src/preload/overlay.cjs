@@ -23,6 +23,8 @@ contextBridge.exposeInMainWorld('buddy', {
   // Resolves { completed, skipped, result, reason } where result is the scheduler answer (points and so on),
   // or { unavailable: 'game' | 'off' | 'none' } when the dimmed break cannot run and answer('yes') should be used.
   takeBreak: () => ipcRenderer.invoke('visit:break'),
+  // "Remind me again in 2 hours" on the sunscreen card
+  followUp: () => ipcRenderer.invoke('visit:follow-up'),
   onCursor: on('overlay:cursor'),
   onConfig: on('overlay:config'),
   onRelease: on('overlay:release'),

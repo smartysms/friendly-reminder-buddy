@@ -8,17 +8,14 @@
 import { powerMonitor, nativeTheme, globalShortcut } from 'electron';
 import path from 'node:path';
 import { Scheduler, MAX_LEVEL } from '../shared/scheduler.js';
-import { sanitizeSettings, sanitizeReminders, defaultAppSettings, SIZES, hotkeyLabel, SETTINGS_VERSION, checkTiming, tooFrequent, slotMinutes, intervalMessage, TIMING_LIMITS } from '../shared/defaults.js';
+import { sanitizeSettings, sanitizeReminders, defaultAppSettings, SIZES, hotkeyLabel, SETTINGS_VERSION, checkTiming, tooFrequent, slotMinutes, intervalMessage, TIMING_LIMITS, spreadWater } from '../shared/defaults.js';
 import { readJsonSafe, writeJsonAtomic } from '../shared/jsonfile.js';
 import { breakCopy, restTip, REST_UI } from '../shared/copy.js';
 import { activityFor } from '../shared/activities.js';
+import { guideFor, dimsScreen, breakSeconds } from '../shared/guides.js';
+import { prayerCard } from '../shared/prayer.js';
+import { PrayerDesk } from './prayer.js';
 
-/** Only eye-rest and sit-back breaks dim the screen; other timed breaks (a stretch) count down in the bubble. */
-export function dimsScreen(reminder) {
-  if (!reminder || !(reminder.breakSec > 0)) return false;
-  const a = activityFor(reminder);
-  return !!a && (a.id === 'eyes' || a.id === 'rest');
-}
 import { queryAttention, emptyAttention, isMac } from './platform.js';
 
 const TICK_MS = 5000;
@@ -26,6 +23,7 @@ const VISIT_POLL_MS = 1000;        // while a visit is on screen, look for a gam
 const AFTER_ANSWER_SEC = 90;       // room for the reaction and the walk off
 const STAY_BEAT_LIMIT_MS = 15000;  // a staying character whose page stopped responding is removed
 const SWITCH_GAP_MS = 250;         // between taking a view down and putting the other one up
+const PRAYER_QUIET_MS = 60000;     // no prayer reminder pops up while its settings are being changed
 const OWED_BREAK_DELAY_MS = 10000; // a break owed from a game waits this long after the game
 
 export class Engine {
@@ -59,10 +57,11 @@ export class Engine {
     this.owedBreaks = new Set();
     this.gameOffSince = 0;
     this.lastEvent = null;      // last notable thing, for tests
+    this.prayer = new PrayerDesk(userDir);
   }
 
   schedSettings() {
-    return { ...this.settings.scheduler, stayAtMax: this.settings.behaviour.stayAtMax };
+    return { ...this.settings.scheduler, stayAtMax: this.settings.behaviour.stayAtMax, water: this.settings.water };
   }
 
   load() {
@@ -78,6 +77,7 @@ export class Engine {
     this.scheduler = new Scheduler({
       reminders: this.settings.reminders, settings: this.schedSettings(), state: st.data, now: Date.now()
     });
+    this.prayer.load();
     const older = !!s.data && s.data.schemaVersion !== SETTINGS_VERSION;
     if (!s.existed || upgraded || older) this.saveSettings();
   }
@@ -156,8 +156,11 @@ export class Engine {
     const { att, game } = this.observe();
     // During a game the scheduler is only let through when the compact view may show.
     const blocked = game.active && this.wantedPresentation(game) !== 'compact';
-    const res = this.scheduler.tick({ now, idleMs, locked: this.locked || att.away, blocked });
-    this.lastHold = res.hold;
+    const locked = this.locked || att.away;
+    const praying = this.tickPrayer({ now, idleMs, locked, game });   // the other reminders stay due and wait
+    const res = this.scheduler.tick({ now, idleMs, locked, blocked: blocked || praying });
+    this.lastHold = praying && res.hold === 'fullscreen' && !blocked ? 'gap' : res.hold;
+    if (praying) return;
     if (res.show) {
       this.beginVisit(res.show, game);
     } else {
@@ -170,13 +173,60 @@ export class Engine {
     if (now - this.lastSave > 60000) this.saveState();
   }
 
+  // ---- prayer -----------------------------------------------------------------------------
+  // Beside the scheduler, never through it: no levels, points or streaks, and no second call once it was answered.
+
+  /** Shows a prayer reminder when one is due right now. True while the other reminders should wait. */
+  tickPrayer({ now, idleMs, locked, game }) {
+    if (this.visit && this.visit.prayer) return true;
+    const holding = now < this.prayer.holdUntil;
+    const st = this.scheduler.getState();
+    if (locked || st.dnd || (st.pausedUntil != null && now < st.pausedUntil)) return holding;
+    if (idleMs >= this.settings.scheduler.awayAfterMin * 60000 || (this.blackout && this.blackout.active)) return holding;
+    const plan = this.prayer.due(this.settings.prayer, now);
+    if (!plan) return holding;
+    if (this.wantedPresentation(game) === 'hidden') { this.prayerChime(plan, game); return holding; }
+    const v = this.visit;
+    if (v) {
+      if (!v.stay || v.answered || v.breaking) return holding;       // a moment later, when it has left
+      this.forceEnd(v.seq, 'prayer', { hold: true });                // one that stays until Yes makes room and is still due
+    }
+    this.beginPrayer(plan, game);
+    return true;
+  }
+
+  beginPrayer(plan, game) {
+    const card = prayerCard(plan, Date.now());
+    this.beginVisit({ reminderId: 'prayer', level: 0,
+      reminder: { id: 'prayer', type: 'prayer', title: card.title, message: card.sub, icon: 'clock', breakSec: 0, activity: 'none' } }, game, { prayer: plan });
+  }
+
+  /** A game that allows sound but no window: one soft chime for this prayer. */
+  prayerChime(plan, game) {
+    const g = this.settings.game;
+    if (!this.settings.prayer.chime || !(g.mode === 'sound' || (g.mode === 'small' && game.hard && g.chime))) return;
+    if (this.heldChimes.has(plan.key)) return;
+    this.heldChimes.add(plan.key);
+    this.playSound('chime');
+  }
+
+  answerPrayer(v, kind) {
+    const k = { yes: 'going', no: 'no', snooze: 'later', already: 'already' }[kind] || 'no';
+    this.prayer.answer(v.prayer, k, Date.now());
+    v.answered = true;
+    this.releaseHotkeys();
+    this.armWatchdog();
+    this.onStatus();
+    return { kind, level: 0 };
+  }
+
   // ---- sound without a visit --------------------------------------------------------------
 
   /** The overlay page owns audio. Its window is created hidden if need be and is never shown here. */
-  playSound(name) {
+  playSound(name, activity = null) {
     if (!this.settings.sound.enabled) return false;
     this.overlay.ensureHidden()
-      .then((ok) => { if (ok) this.overlay.send('sound:play', { name, volume: this.settings.sound.volume }); })
+      .then((ok) => { if (ok) this.overlay.send('sound:play', { name, activity, volume: this.settings.sound.volume }); })
       .catch((err) => console.error('[engine] sound', err));
     this.lastEvent = { type: 'sound', name, at: Date.now() };
     return true;
@@ -191,7 +241,8 @@ export class Engine {
     const key = `${reminderId}:${e ? e.nextDue : ''}`;
     if (this.heldChimes.has(key)) return;
     this.heldChimes.add(key);
-    this.playSound('chime');
+    const act = activityFor(this.settings.reminders.find((r) => r.id === reminderId));
+    this.playSound('chime', act && act.id);
   }
 
   // ---- global hotkeys: registered only while a compact visit waits for an answer -------------
@@ -255,7 +306,7 @@ export class Engine {
     const v = {
       seq: ++this.visitSeq, visitId: 0, reminderId: show.reminderId, show,
       answered: false, stay: !!show.stay, present: null, compact: false,
-      owed: !!opts.owed, breaking: false, startedAt: Date.now()
+      owed: !!opts.owed, prayer: opts.prayer || null, breaking: false, startedAt: Date.now()
     };
     this.visit = v;
     if (!v.owed) this.owedBreaks.delete(v.reminderId);    // this visit brings its own break
@@ -291,13 +342,16 @@ export class Engine {
       const item = st.items.find((i) => i.id === r.id);
       const view = v.compact ? { compact: true, corner: g.corner, fullscreen: game.fullscreen } : null;
       const bounds = this.overlay.computeBounds(view);
+      const ps = this.settings.prayer;
+      // the small game view has no room for a whole hadith, and it is never shortened
+      if (v.prayer && !v.compact && ps.showHadith && !v.hadith) v.hadith = this.prayer.nextHadith();
       const config = this.overlayConfig();
       config.scale *= bounds.fit;                                  // the character fits the window it gets (0.55 in the corner view)
       if (v.compact) config.side = bounds.side;
       const payload = {
         visitId,
         // activity: which animation acts it out (an id from shared/activities.js, 'none', or absent for automatic)
-        reminder: { id: r.id, title: r.title, message: r.message, icon: r.icon, breakSec: r.breakSec || 0, type: r.type,
+        reminder: { id: r.id, title: r.title, message: r.message, icon: r.icon, breakSec: breakSeconds(r), type: r.type,
           intervalMin: r.intervalMin, times: r.times || [], activity: r.activity },
         level: item ? item.refusals : (v.show.level || 0),
         maxLevel: item ? item.maxLevel : MAX_LEVEL,
@@ -306,6 +360,8 @@ export class Engine {
         stay: v.stay,
         forced: !!v.show.forced,
         resumed: !!resumed,            // the same visit, put up again after a game started or ended
+        water: activityFor(r)?.id === 'water' ? st.water : null,      // today's glasses, see shared/water.js
+        prayer: v.prayer ? { hadith: v.compact ? null : v.hadith || null, chime: ps.chime, card: ps.style === 'card' } : null,
         breakOwed: v.owed,             // only here to deliver a break promised during a game
         progress: { points: st.points, streak: st.streak, bestStreak: st.bestStreak, totalYes: st.totalYes,
           combo: st.combo, bestCombo: st.bestCombo, nextMilestone: st.nextMilestone },
@@ -329,10 +385,11 @@ export class Engine {
     const v = this.visit;
     if (!v) return;
     if (v.stay && !v.answered) return;
-    const breakSec = (v.show.reminder.breakSec || 0);
+    const breakSec = breakSeconds(v.show.reminder);
+    const wait = v.prayer ? Math.max(120, this.settings.scheduler.noAnswerSec) : this.settings.scheduler.noAnswerSec;
     const sec = v.answered
       ? AFTER_ANSWER_SEC + breakSec + extraSec
-      : this.settings.scheduler.noAnswerSec + breakSec + AFTER_ANSWER_SEC + extraSec;
+      : wait + breakSec + AFTER_ANSWER_SEC + extraSec;
     const seq = v.seq;
     this.watchdog = setTimeout(() => this.forceEnd(seq, 'watchdog'), sec * 1000);
   }
@@ -343,6 +400,7 @@ export class Engine {
     if (!v) { clearInterval(this.pollTimer); this.pollTimer = null; return; }
     if (v.breaking) return;
     const { game } = this.observe();
+    if (v.prayer && !v.answered && Date.now() > v.prayer.deadline) { this.forceEnd(v.seq, 'prayer-over'); return; }
     this.syncPresentation(game);
     if (this.visit === v && v.stay && !v.answered && v.present !== 'hidden' && !v.switching &&
         this.overlay.visible && Date.now() - this.overlay.lastBeat > STAY_BEAT_LIMIT_MS) {
@@ -402,6 +460,7 @@ export class Engine {
   answer(kind, extra) {
     const v = this.visit;
     if (!v || v.answered || v.breaking) return null;
+    if (v.prayer) return this.answerPrayer(v, kind);
     if (!['yes', 'no', 'snooze', 'dismiss', 'timeout', 'gameTimeout'].includes(kind)) return null;
     const x = extra && typeof extra === 'object' ? extra : {};
     const now = Date.now();
@@ -460,8 +519,9 @@ export class Engine {
   async takeBreak() {
     const v = this.visit;
     if (!v || v.answered || v.breaking) return null;
+    if (v.prayer) return { unavailable: 'none' };
     const def = v.show.reminder;
-    const seconds = Math.round(def.breakSec || 0);
+    const seconds = breakSeconds(def);
     if (seconds <= 0) return { unavailable: 'none' };
     if (!this.blackout || !this.settings.rest.blackout || !dimsScreen(def)) return { unavailable: 'off' };
     if (v.compact || this.observe().game.active) return { unavailable: 'game' };   // never black out a game
@@ -469,12 +529,14 @@ export class Engine {
     clearTimeout(this.watchdog);                                                   // the blackout has its own
     this.releaseHotkeys();
     const copy = breakCopy(def.icon, seconds);
+    const guide = guideFor(def);
     const b = this.overlay.bounds;
     let out;
     try {
       out = await this.blackout.run({
-        seconds, icon: def.icon, title: copy.title, text: copy.text, done: copy.done,
+        seconds, icon: def.icon, title: guide.title, text: copy.text, done: guide.done, guide,
         tip: this.settings.rest.tips ? restTip(def.icon) : '',
+        sound: { ...this.settings.sound },
         ui: REST_UI,
         reducedMotion: this.settings.behaviour.reducedMotion,
         character: this.characters.descriptor(this.settings.character.activeId),
@@ -527,6 +589,9 @@ export class Engine {
     this.releaseHotkeys();
     // Unanswered and not held: the scheduler treats it as a timeout. A staying visit keeps level 6 and stays due.
     this.scheduler.visitEnded({ now: Date.now(), hold: !!opts.hold });
+    const v = this.visit;
+    // a prayer card that broke down is tried again later, not over and over
+    if (v && v.prayer && !v.answered && !opts.hold) this.prayer.answer(v.prayer, 'later', Date.now());
     this.visit = null;
     this.overlay.hide();
     this.saveState();
@@ -580,8 +645,15 @@ export class Engine {
     const improves = clash && slotMinutes(merged.scheduler) <= slotMinutes(was);     // stepping out of an old clash is fine
     this.timingRejected = Object.keys(errors).length && !improves ? errors : null;
     if (this.timingRejected) for (const key of Object.keys(TIMING_LIMITS)) merged.scheduler[key] = was[key];
+    const interval = (list) => list.find((r) => r.id === 'water')?.intervalMin;
+    if (JSON.stringify(merged.prayer) !== JSON.stringify(this.settings.prayer)) {
+      this.prayer.quietUntil = Date.now() + PRAYER_QUIET_MS;
+      if (!merged.prayer.enabled && this.visit && this.visit.prayer) this.forceEnd(this.visit.seq, 'prayer-off');
+    }
+    const respread = interval(this.settings.reminders) !== interval(merged.reminders);
     this.settings = merged;
     this.scheduler.setSettings(this.schedSettings(), { now: Date.now() });
+    if (respread) this.scheduler.setReminders(merged.reminders, { now: Date.now() });
     this.saveSettings();
     this.overlay.send('overlay:config', this.overlayConfig());
     this.onStatus();
@@ -597,6 +669,9 @@ export class Engine {
       return !(o && o.enabled && o.type === 'interval' && o.intervalMin <= r.intervalMin);
     });
     if (bad.length) return { error: intervalMessage(this.settings.scheduler), ids: bad.map((r) => r.id) };
+    // a water rhythm picked by hand is kept from now on, whatever the goal
+    const wasWater = before.get('water'); const water = reminders.find((r) => r.id === 'water');
+    if (wasWater && water && (wasWater.type !== water.type || wasWater.intervalMin !== water.intervalMin)) this.settings.water.spread = false;
     this.settings.reminders = reminders;
     const v = this.visit;
     if (v && v.breaking && !reminders.some((r) => r.id === v.reminderId && r.enabled)) this.cutBreakShort(v);
@@ -616,6 +691,13 @@ export class Engine {
     this.saveState();
     this.onStatus();
     return reminders;
+  }
+
+  resetReminders(defaults) {
+    const list = spreadWater(defaults, { ...this.settings.water, spread: true });
+    const out = this.applyReminders(list);
+    if (Array.isArray(out)) { this.settings.water.spread = true; this.saveSettings(); }
+    return out;
   }
 
   setActiveCharacter(id) {
@@ -645,6 +727,27 @@ export class Engine {
     if (flag) this.clearScreen('dnd');
     this.saveState();
     this.onStatus();
+  }
+
+  /** Counts a glass of water (or takes the last one back) from Settings or the tray. */
+  addWater(count) {
+    const res = this.scheduler.addWater(Number(count) < 0 ? -1 : 1, Date.now());
+    const v = this.visit;
+    // whoever is on screen asking for water has its answer: the goal is reached
+    if (res && res.reached && v && !v.answered && activityFor(v.show.reminder)?.id === 'water') this.forceEnd(v.seq, 'water-goal', { hold: true });
+    this.saveState();
+    this.onStatus();
+    return res;
+  }
+
+  /** "Remind me again in two hours", for sunscreen outdoors. Only the visit on screen can ask for it. */
+  followUp() {
+    const v = this.visit;
+    const guide = v && guideFor(v.show.reminder);
+    if (!v || !v.answered || !guide || !guide.followUpMin) return false;
+    const ok = this.scheduler.followUp(v.reminderId, guide.followUpMin, Date.now());
+    if (ok) { this.saveState(); this.onStatus(); }
+    return ok;
   }
 
   /** Puts a reminder on an anger level (development and screenshots). */

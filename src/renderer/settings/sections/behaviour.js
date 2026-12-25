@@ -1,4 +1,8 @@
 // Behaviour: where the buddy appears, sound, motion, timing, game mode, rest breaks, start-up.
+import { Sound } from '../../overlay/audio.js';
+import { ACTIVITIES } from '../../../shared/activities.js';
+import { ANGER_NAMES } from '../../../shared/copy.js';
+import { Select } from '../studio/controls.js';
 import { h, icon, clear, Switch, Segmented, Stepper, Slider, TimeField, Button, debounce } from '../ui.js';
 import { parseHotkey, sanitizeAppName, DEFAULT_HOTKEYS, MAX_GAME_APPS, TIMING_LIMITS, checkTiming } from '../../../shared/defaults.js';
 
@@ -119,13 +123,34 @@ export function createBehaviour(ctx) {
   ], onChange: (v) => { s.appearance.display = v; change('appearance', true); } });
 
   // ---- sound ----
+  const preview = new Sound();
+  preview.configure(s.sound);
+  /** Plays one sound the way the active character would, at the chosen volume; the one before it stops. */
+  const hear = (fn) => {
+    const c = (state.characters || []).find((x) => x.id === state.activeId) || { id: state.activeId || 'pip' };
+    preview.configure(s.sound);
+    preview.setCharacter(c, c.mapping && c.mapping.style);
+    preview.stopAll();
+    fn(preview);
+  };
+  const levelBtns = h('div', { class: 'hear' }, ANGER_NAMES.slice(1).map((name, i) =>
+    Button({ label: String(i + 1), small: true, title: `Hear level ${i + 1}: ${name}`, onClick: () => hear((snd) => snd.anger(i + 1)) })));
+  let hearId = 'water';
+  const hearPick = Select({ value: hearId, label: 'Activity to listen to', small: true, options: ACTIVITIES.map((a) => ({ value: a.id, label: a.name })), onChange: (v) => { hearId = v; } });
+  const activityBtns = h('div', { class: 'hear' }, hearPick,
+    [['Arrives', 'arrive'], ['Doing it', 'doing'], ['Yes', 'yes']].map(([label, part]) =>
+      Button({ label, small: true, title: `Hear it: ${label.toLowerCase()}`, onClick: () => hear((snd) => snd[part](hearId)) })));
+  const levelRow = row('Hear the anger levels', 'From disappointed to maximum, in the voice of your buddy.', levelBtns);
+  const activityRow = row('Hear an activity', 'Every activity has its own sounds.', activityBtns);
+  const paintSound = () => { for (const r of [volumeRow, levelRow, activityRow]) r.classList.toggle('is-disabled', !s.sound.enabled); };
   const volValue = h('span', { class: 'slider-value', text: `${Math.round(s.sound.volume * 100)}%` });
   const volume = Slider({ value: Math.round(s.sound.volume * 100), min: 0, max: 100, step: 1, label: 'Volume',
-    onInput: (v) => { volValue.textContent = `${v}%`; s.sound.volume = v / 100; change('sound'); } });
+    onInput: (v) => { volValue.textContent = `${v}%`; s.sound.volume = v / 100; preview.configure(s.sound); change('sound'); },
+    onChange: () => { change('sound', true); hear((snd) => snd.arrive('water')); } });       // let go: this is how loud it is now
   const volumeWrap = h('div', { class: 'slider-wrap' }, h('span', { class: 'slider-ic', html: icon('volume', 17, 1.8) }), volume, volValue);
-  const soundOn = Switch({ checked: s.sound.enabled, label: 'Sounds', onChange: (v) => { s.sound.enabled = v; volumeRow.classList.toggle('is-disabled', !v); change('sound', true); } });
-  const volumeRow = row('Volume', null, volumeWrap);
-  volumeRow.classList.toggle('is-disabled', !s.sound.enabled);
+  const soundOn = Switch({ checked: s.sound.enabled, label: 'Sounds', onChange: (v) => { s.sound.enabled = v; preview.configure(s.sound); paintSound(); change('sound', true); } });
+  const volumeRow = row('Volume', 'Louder or quieter, for every sound of the app. 0 is silent.', volumeWrap);
+  paintSound();
 
   // ---- motion and mood ----
   const reduced = Segmented({ value: s.behaviour.reducedMotion, label: 'Reduced motion', options: [
@@ -316,7 +341,7 @@ export function createBehaviour(ctx) {
   paintGame();
 
   // ---- rest breaks ----
-  const blackout = Switch({ checked: s.rest.blackout, label: 'Dim the screen during eye-rest breaks', onChange: (v) => { s.rest.blackout = v; change('rest', true); } });
+  const blackout = Switch({ checked: s.rest.blackout, label: 'Full-screen breaks', onChange: (v) => { s.rest.blackout = v; change('rest', true); } });
   const tips = Switch({ checked: s.rest.tips, label: 'Break tips', onChange: (v) => { s.rest.tips = v; change('rest', true); } });
 
   // ---- start-up ----
@@ -333,8 +358,8 @@ export function createBehaviour(ctx) {
       row('Theme', 'For this window and the speech bubble.', theme),
       row('Screen', 'Only matters with more than one monitor.', display)),
     group('Sound',
-      row('Sounds', 'Soft footsteps, a chime for Yes, a grumble for No.', soundOn),
-      volumeRow),
+      row('Sounds', 'Footsteps, a sound for each activity, and a voice that gets crosser with every No.', soundOn),
+      volumeRow, levelRow, activityRow),
     group('Motion and mood',
       row('Reduced motion', 'Calmer entrances, no shaking and no confetti.', reduced),
       row('Follow the cursor', 'Your buddy looks at your pointer while it waits.', follow),
@@ -352,9 +377,9 @@ export function createBehaviour(ctx) {
       hotkeyRow,
       appsRow),
     note('In exclusive fullscreen games no window is shown, because that could minimise the game. You hear a soft chime and the reminder waits until you are done.'),
-    group('Rest breaks',
-      row('Dim the screen during eye-rest breaks', 'Esc or Skip always ends it.', blackout),
-      row('Break tips', 'A short suggestion for what to do while the countdown runs.', tips)),
+    group('Breaks',
+      row('Full-screen breaks', 'Stretching, eye rest, breathing and other guided routines fill the screen. Esc or Skip always ends it, and it never runs during a game. Off: the steps count down in the speech bubble.', blackout),
+      row('Break tips', 'A short suggestion during the calm eye and rest breaks.', tips)),
     group('Quiet times',
       row('Only during active hours', null, hoursOn),
       hoursRow),
@@ -367,6 +392,7 @@ export function createBehaviour(ctx) {
     el,
     onShow() { paintTiming(); },              // the reminders may have changed meanwhile
     onHide() {
+      preview.dispose();
       stopRecording(); flush.flush();
       if (Object.keys(checkTiming(s.scheduler, state.settings.reminders).errors).length) {
         s.scheduler = clone(state.settings.scheduler);        // never saved, so do not leave it on show
@@ -384,7 +410,7 @@ export function createBehaviour(ctx) {
       if (typeof s.behaviour.stayAtMax !== 'boolean') s.behaviour.stayAtMax = keepStay;
       side.set(s.appearance.side); size.set(s.appearance.size); theme.set(s.appearance.theme); display.set(s.appearance.display);
       soundOn.set(s.sound.enabled); volume.set(Math.round(s.sound.volume * 100)); volValue.textContent = `${Math.round(s.sound.volume * 100)}%`;
-      volumeRow.classList.toggle('is-disabled', !s.sound.enabled);
+      preview.configure(s.sound); paintSound();
       reduced.set(s.behaviour.reducedMotion); follow.set(s.behaviour.followCursor); snooze.set(s.behaviour.snoozeMin);
       stay.set(s.behaviour.stayAtMax); login.set(s.behaviour.openAtLogin);
       hoursOn.set(s.scheduler.activeHours.enabled); hoursRow.classList.toggle('is-disabled', !s.scheduler.activeHours.enabled);

@@ -400,7 +400,10 @@ Live 3D preview on the left, controls on the right. Per emotion: clip dropdown, 
 
 **No, three levels:** (1) pout, crossed arms, head shake, slight red rim. (2) Stomp with shockwave, steam, anger mark, bubble shakes. (3) Full tantrum: storm cloud, red glow, stage-only shake. It then walks off and says when it will be back. Example lines: "Fine. Your water bottle and I are both disappointed." / "I will be back in 10 minutes. With reinforcements." Never comment on the user's body, weight or worth, especially in meal reminders.
 
-**Sound:** Web Audio synthesis only, quiet, with volume and mute: soft footsteps, pop, reward, grumble, stomp.
+**Sound:** Web Audio synthesis only, with volume and mute, behind a limiter. `voices.js` holds a voice and footsteps per
+character (by style for imported ones), `soundbank.js` the six anger sounds and a theme per activity (arrive, doing, yes).
+Sounds are fired by the animation clock (`cue` events), sent ahead by the delay of the audio device so that they are heard
+when the pose is seen. `npm run sounds` renders all of them offline and checks for clipping, level and difference.
 
 **Settings window:** same type and colour system. Sections: Reminders, Character, Behaviour, Progress.
 
@@ -417,12 +420,14 @@ Pure module with no timers, no Electron and time passed in, so it can be fully t
 | Reminder | When | After being away | Timed break |
 |---|---|---|---|
 | Rest your eyes, sit back | every 20 min | reset | 20 s |
-| Drink water | every 60 min | keep | none |
-| Stretch, posture | every 50 min | reset | 30 s |
+| Drink water | every 100 min (goal spread over 08:00-21:00) | keep | none |
+| Stretch | every 50 min | reset | 60 s |
 | Wash your face | every 3 h | keep | none |
 | Breakfast, lunch, dinner | 08:30, 13:00, 20:00 | skip if more than 60 min late | none |
 
 Evidence note: a 2022 study of 29 people found that 20-20-20 reminders reduced eye-strain symptoms, with no control group and no lasting effect once stopped [R, [PubMed](https://pubmed.ncbi.nlm.nih.gov/35963776/)]. Make no medical claims in the app.
+
+Guided routines, timers and cards after a Yes: `src/shared/guides.js`; poses: `src/renderer/three/guidePlayer.js`. Water goal and daily count: `src/shared/water.js`. A reached goal, or an hour outside the drinking day, holds water reminders; a No then, or with a fluid limit, never raises the anger level.
 
 ### 10.2 Rules [I]
 

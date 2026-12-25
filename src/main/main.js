@@ -12,6 +12,8 @@ import { SettingsWindow } from './settingsWindow.js';
 import { createTray } from './tray.js';
 import { startDevControl } from './devcontrol.js';
 import { isMac } from './platform.js';
+import { getActivity } from '../shared/activities.js';
+import { guideFor } from '../shared/guides.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, '..', '..');
@@ -97,6 +99,7 @@ function registerIpc() {
   ipcMain.on('visit:done', (e) => { if (fromWindow(e, 'overlay')) engine.visitDone(); });
   // Timed break with the screen dimmed. Resolves when the break is over: { completed, skipped, result, reason }.
   ipcMain.handle('visit:break', (e) => (fromWindow(e, 'overlay') ? engine.takeBreak() : null));
+  ipcMain.handle('visit:follow-up', (e) => (fromWindow(e, 'overlay') ? engine.followUp() : false));
   ipcMain.on('overlay:beat', (e) => { if (fromWindow(e, 'overlay')) overlay.beat(); });
   ipcMain.on('overlay:character-failed', (e, info) => {
     if (!fromWindow(e, 'overlay')) return;
@@ -126,13 +129,15 @@ function registerIpc() {
   ipcMain.handle('reminders:save', guard((list) => engine.applyReminders(list)));
   ipcMain.handle('reminders:reset', guard(async () => {
     const { defaultReminders } = await import('../shared/scheduler.js');
-    return engine.applyReminders(defaultReminders());
+    return engine.resetReminders(defaultReminders());
   }));
   ipcMain.handle('status:get', guard(() => engine.status()));
   ipcMain.handle('reminder:test', guard((id) => engine.testReminder(typeof id === 'string' ? id : null)));
   ipcMain.handle('schedule:pause', guard((minutes) => { engine.pause(minutes); return engine.status(); }));
   ipcMain.handle('schedule:dnd', guard((on) => { engine.setDnd(!!on); return engine.status(); }));
   ipcMain.handle('progress:reset', guard(() => { engine.resetProgress(); return engine.status(); }));
+
+  ipcMain.handle('water:add', guard((count) => { engine.addWater(count); return engine.status(); }));
 
   ipcMain.handle('characters:list', guard(() => ({ items: characters.list(), activeId: engine.settings.character.activeId })));
   ipcMain.handle('characters:pick', guard(async () => {
@@ -302,6 +307,8 @@ function devHandlers() {
     hotkeys: () => ({ registered: [...engine.hotkeysOn],
       system: Object.fromEntries(Object.values(engine.settings.game.hotkeys).map((k) => [k, globalShortcut.isRegistered(k)])),
       escape: globalShortcut.isRegistered('Escape') }),
+    // a prayer card now, whatever the clock says: { name, inMin } (tests)
+    prayer: ({ name = 'asr' }) => { const now = Date.now(); engine.beginPrayer({ key: `test:${now}`, name, start: now, mosque: null, at: now, deadline: now + 1800000 }, engine.observe().game); return true; },
     setLevel: ({ id, level }) => engine.setLevel(id, level),
     due: ({ id, inMs }) => {                                     // make a reminder come due (tests)
       const e = engine.scheduler.state.reminders[id];
@@ -325,9 +332,10 @@ function devHandlers() {
     blackoutDev: (opts) => { engine.blackoutDev = opts && Object.keys(opts).length ? opts : null; return engine.blackoutDev; },
     pressEscape: () => blackout.escape(),                       // the same handler the real Esc key calls
     // the rest-break window on its own, without a visit; not awaited (the break runs for `seconds`)
-    blackoutRun: ({ seconds = 6, id, ...dev } = {}) => {
+    blackoutRun: ({ seconds = 6, id, activity, ...dev } = {}) => {
+      const guide = activity ? guideFor({ activity, breakSec: seconds }) : null;
       blackout.run({
-        seconds, icon: 'eye', title: 'Rest your eyes', text: '', done: 'Welcome back', tip: 'Look at something far away.',
+        seconds: guide ? guide.seconds : seconds, guide, sound: { ...engine.settings.sound }, icon: getActivity(activity)?.icon || 'eye', title: 'Rest your eyes', text: '', done: 'Welcome back', tip: 'Look at something far away.',
         ui: { skip: 'Skip', skipKey: 'Esc', seconds: 'seconds', second: 'second', done: 'Welcome back', kicker: 'Rest break' },
         reducedMotion: engine.settings.behaviour.reducedMotion,
         character: characters.descriptor(id || engine.settings.character.activeId)

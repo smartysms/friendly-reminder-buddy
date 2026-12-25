@@ -1,0 +1,647 @@
+[
+  {
+    "id": "he-3365",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 527,
+    "number_as_shown": "Sahīh Al-Bukhāri - 527",
+    "book": {
+      "number": 9,
+      "name": "Times of the Prayers"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 112) (527)",
+      "صحيح مسلم (1/ 90) (85)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 527,
+        "book_number": 9,
+        "book_name": "Times of the Prayers",
+        "wording_overlap": 0.5
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 85,
+        "book_number": 1,
+        "book_name": "The Book of Faith",
+        "wording_overlap": 0.5
+      }
+    ],
+    "narrator": "‘Abdullah ibn Mas‘ūd",
+    "arabic": "عَنْ عَبْدِ اللَّهِ بِن مَسْعُودٍ رضي الله عنه قَالَ:\nسَأَلْتُ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ: أَيُّ العَمَلِ أَحَبُّ إِلَى اللَّهِ؟ قَالَ: «الصَّلاَةُ عَلَى وَقْتِهَا»، قَالَ: ثُمَّ أَيٌّ؟ قَالَ: «ثُمَّ بِرُّ الوَالِدَيْنِ» قَالَ: ثُمَّ أَيٌّ؟ قَالَ: «الجِهَادُ فِي سَبِيلِ اللَّهِ» قَالَ: حَدَّثَنِي بِهِنَّ، وَلَوِ اسْتَزَدْتُهُ لَزَادَنِي.",
+    "english": "‘Abdullah ibn Mas‘ūd (may Allah be pleased with him) reported:\nI asked the Prophet (may Allah's peace and blessings be upon him): Which deed is dearest to Allah? He said: \"Offering prayer at its earliest appointed time.\" I said: Then, what comes next? He said: \"Dutifulness to one's parents.\" I said: Then, what comes next? He said: \"Jihad in the way of Allah.\"  He said: These were the things he said to me, and if I had asked him for more, he would have given me more.",
+    "length": "medium",
+    "url": "https://hadeethenc.com/en/browse/hadith/3365",
+    "show_as_reminder": true,
+    "tags": [
+      "any"
+    ],
+    "notes": [
+      "English says 'earliest appointed time'; the Arabic phrase is 'ala waqtiha' (at its time). Source wording kept unchanged."
+    ]
+  },
+  {
+    "id": "he-4968",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 528,
+    "number_as_shown": "Sahīh Al-Bukhāri - 528",
+    "book": {
+      "number": 9,
+      "name": "Times of the Prayers"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 112) (528)",
+      "صحيح مسلم (1/ 462) (667)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 528,
+        "book_number": 9,
+        "book_name": "Times of the Prayers",
+        "wording_overlap": 0.83
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 667,
+        "book_number": 5,
+        "book_name": "The Book of Mosques and Places of Prayer",
+        "wording_overlap": 0.48
+      }
+    ],
+    "narrator": "Abu Hurayrah",
+    "arabic": "عَنْ أَبِي هُرَيْرَةَ رضي الله عنه أَنَّهُ سَمِعَ رَسُولَ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُولُ:\n«أَرَأَيْتُمْ لَوْ أَنَّ نَهَرًا بِبَابِ أَحَدِكُمْ يَغْتَسِلُ فِيهِ كُلَّ يَوْمٍ خَمْسًا، مَا تَقُولُ ذَلِكَ يُبْقِي مِنْ دَرَنِهِ؟» قَالُوا: لَا يُبْقِي مِنْ دَرَنِهِ شَيْئًا، قَالَ: «فَذَلِكَ مِثْلُ الصَّلَوَاتِ الخَمْسِ، يَمْحُو اللَّهُ بِهِ الخَطَايَا».",
+    "english": "Abu Hurayrah (may Allah be pleased with him) reported that he heard the Messenger of Allah (may Allah's peace and blessings be upon him) say:\n\"What if there was a river at the door of any of you wherein he takes a bath five times a day? Would there remain any of his filth?\" They said: Nothing of his filth would remain. He said: \"This is similar to the five prayers by means of which Allah erases sins.\"",
+    "length": "medium",
+    "url": "https://hadeethenc.com/en/browse/hadith/4968",
+    "show_as_reminder": true,
+    "tags": [
+      "any"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-65088",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 597,
+    "number_as_shown": "Sahīh Al-Bukhāri - 597",
+    "book": {
+      "number": 9,
+      "name": "Times of the Prayers"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 122) (597)",
+      "صحيح مسلم (1/ 477) (684)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 597,
+        "book_number": 9,
+        "book_name": "Times of the Prayers",
+        "wording_overlap": 0.92
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 684,
+        "book_number": 5,
+        "book_name": "The Book of Mosques and Places of Prayer",
+        "wording_overlap": 0.54
+      }
+    ],
+    "narrator": "Anas ibn Mālik",
+    "arabic": "عن أنس بن مالك رضي الله عنه عن النبي صلى الله عليه وسلم قال:\n«مَنْ نَسِيَ صَلَاةً فَلْيُصَلِّ إِذَا ذَكَرَهَا، لَا كَفَّارَةَ لَهَا إِلَّا ذَلِكَ: {وَأَقِمِ الصَّلاةَ لِذِكْرِي} [طه: 14]».",
+    "english": "Anas ibn Mālik (may Allah be pleased with him) reported: The Prophet (may Allah's peace and blessings be upon him) said:\n\"Whoever forgets a prayer should perform it as soon as he remembers it; there is no expiation for it except that: {and establish prayer to remember me.} [Surat Tā-ha: 14]\"",
+    "length": "medium",
+    "url": "https://hadeethenc.com/en/browse/hadith/65088",
+    "show_as_reminder": true,
+    "tags": [
+      "any",
+      "missed"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-65000",
+    "collection": "Sahih Muslim",
+    "hadith_number": 16,
+    "number_as_shown": "Sahīh Muslim - 16",
+    "book": {
+      "number": 1,
+      "name": "The Book of Faith"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 11) (8)",
+      "صحيح مسلم (1/ 45) (16)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 8,
+        "book_number": 2,
+        "book_name": "Belief",
+        "wording_overlap": 0.6
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 16,
+        "book_number": 1,
+        "book_name": "The Book of Faith",
+        "wording_overlap": 1.0
+      }
+    ],
+    "narrator": "‘Abdullah ibn ‘Umar",
+    "arabic": "عَنْ عَبْدِ اللهِ بنِ عُمَر رضي الله عنهما قال: قال رسولُ الله صلى الله عليه وسلم:\n«بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إِلَهَ إِلَّا اللهُ، وَأَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، وَإِقَامِ الصَّلَاةِ، وَإِيتَاءِ الزَّكَاةِ، وَحَجِّ الْبَيْتِ، وَصَوْمِ رَمَضَانَ».",
+    "english": "‘Abdullah ibn ‘Umar (may Allah be pleased with him and his father) reported that the Messenger of Allah (may Allah's peace and blessings be upon him) said:\n\"Islam is built on five: testifying that there is no god but Allah and that Muhammad is His slave and Messenger, establishing prayer, giving Zakah, performing Hajj to the (Sacred) House, and fasting Ramadān.\"",
+    "length": "medium",
+    "url": "https://hadeethenc.com/en/browse/hadith/65000",
+    "show_as_reminder": true,
+    "tags": [
+      "any"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-66234",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 1423,
+    "number_as_shown": "Sahīh Al-Bukhāri - 1423",
+    "book": {
+      "number": 24,
+      "name": "Obligatory Charity Tax (Zakat)"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (2/ 111) (1423)",
+      "صحيح مسلم (2/ 715) (1031)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 1423,
+        "book_number": 24,
+        "book_name": "Obligatory Charity Tax (Zakat)",
+        "wording_overlap": 1.0
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 1031,
+        "book_number": 12,
+        "book_name": "The Book of Zakat",
+        "wording_overlap": 0.7
+      }
+    ],
+    "narrator": "Abu Hurayrah",
+    "arabic": "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ عَنِ النَّبِيِّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ:\n«سَبْعَةٌ يُظِلُّهُمُ اللَّهُ تَعَالَى فِي ظِلِّهِ يَوْمَ لاَ ظِلَّ إِلَّا ظِلُّهُ: إِمَامٌ عَدْلٌ، وَشَابٌّ نَشَأَ فِي عِبَادَةِ اللَّهِ، وَرَجُلٌ قَلْبُهُ مُعَلَّقٌ فِي المَسَاجِدِ، وَرَجُلاَنِ تَحَابَّا فِي اللَّهِ، اجْتَمَعَا عَلَيْهِ وَتَفَرَّقَا عَلَيْهِ، وَرَجُلٌ دَعَتْهُ امْرَأَةٌ ذَاتُ مَنْصِبٍ وَجَمَالٍ فَقَالَ: إِنِّي أَخَافُ اللَّهَ، وَرَجُلٌ تَصَدَّقَ بِصَدَقَةٍ فَأَخْفَاهَا حَتَّى لاَ تَعْلَمَ شِمَالُهُ مَا تُنْفِقُ يَمِينُهُ، وَرَجُلٌ ذَكَرَ اللَّهَ خَالِيًا، فَفَاضَتْ عَيْنَاهُ».",
+    "english": "Abu Hurayrah (may Allah be pleased with him) reported that the Prophet (may Allah's peace and blessings be upon him) said:\n\"There are seven whom Allah Almighty will shade in His Shade on a Day when there will be no shade but His Shade: a just ruler; a young man who grew up in the worship of Allah; a man whose heart is attached to mosques; two men who love each other for the sake of Allah so they meet and depart from each other for His sake; a man whom a woman of status and beauty invites, but he says: Indeed, I fear Allah; a man who gives charity and conceals it, so his left does not know what his right gave; and a man who remembers Allah in solitude, so his eyes overflow with tears.\"",
+    "length": "long",
+    "url": "https://hadeethenc.com/en/browse/hadith/66234",
+    "show_as_reminder": true,
+    "tags": [
+      "any"
+    ],
+    "notes": [
+      "Long text: show in a reading card, never cut it to fit a speech bubble."
+    ]
+  },
+  {
+    "id": "he-4198",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 574,
+    "number_as_shown": "Sahīh Al-Bukhāri - 574",
+    "book": {
+      "number": 9,
+      "name": "Times of the Prayers"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 119) (574)",
+      "صحيح مسلم (1/ 440) (635)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 574,
+        "book_number": 9,
+        "book_name": "Times of the Prayers",
+        "wording_overlap": 1.0
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 635,
+        "book_number": 5,
+        "book_name": "The Book of Mosques and Places of Prayer",
+        "wording_overlap": 1.0
+      }
+    ],
+    "narrator": "Abu Mūsa al-Ash‘ari",
+    "arabic": "عن أَبِي مُوسَى الأَشْعَرِيِّ رضي الله عنه: أَنَّ رَسُولَ اللهِ صلى الله عليه وسلم قَالَ:\n«مَنْ صَلَّى ‌الْبَرْدَيْنِ دَخَلَ الْجَنَّةَ»",
+    "english": "Abu Mūsa al-Ash‘ari (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said:\n\"Whoever prays the Bardayn (Fajr and ‘Asr prayers) will enter Paradise.\"",
+    "length": "short",
+    "url": "https://hadeethenc.com/en/browse/hadith/4198",
+    "show_as_reminder": true,
+    "tags": [
+      "fajr",
+      "asr"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-11286",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 648,
+    "number_as_shown": "Sahīh Al-Bukhāri - 648",
+    "book": {
+      "number": 10,
+      "name": "Call to Prayers (Adhaan)"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 131) (648)",
+      "صحيح مسلم (1/ 450) (649)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 648,
+        "book_number": 10,
+        "book_name": "Call to Prayers (Adhaan)",
+        "wording_overlap": 1.0
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 649,
+        "book_number": 5,
+        "book_name": "The Book of Mosques and Places of Prayer",
+        "wording_overlap": 0.4
+      }
+    ],
+    "narrator": "Abu Hurayrah",
+    "arabic": "عَن أَبي هُرَيْرَةَ رضي الله عنه قَالَ: سَمِعْتُ رَسُولَ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَقُولُ:\n«تَفْضُلُ صَلاَةُ الجَمِيعِ صَلاَةَ أَحَدِكُمْ وَحْدَهُ، بِخَمْسٍ وَعِشْرِينَ جُزْءًا، وَتَجْتَمِعُ مَلاَئِكَةُ اللَّيْلِ وَمَلاَئِكَةُ النَّهَارِ فِي صَلاَةِ الفَجْرِ» ثُمَّ يَقُولُ أَبُو هُرَيْرَةَ: فَاقْرَءُوا إِنْ شِئْتُمْ: {إِنَّ قُرْآنَ الفَجْرِ كَانَ مَشْهُودًا} [الإسراء: 78].",
+    "english": "Abu Hurayrah (may Allah be pleased with him) reported: I heard the Messenger of Allah (may Allah's peace and blessings be upon him) say:\n\"The congregational prayer surpasses the prayer of any one of you alone by twenty-five times. And the angels of the night and the angels of the day gather at the Fajr prayer.\" Then Abu Hurayrah said: Recite, if you wish: {The recitation of dawn is ever witnessed [by the angels].} [Al-Isra: 78]",
+    "length": "medium",
+    "url": "https://hadeethenc.com/en/browse/hadith/11286",
+    "show_as_reminder": true,
+    "tags": [
+      "fajr",
+      "congregation"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-4566",
+    "collection": "Sahih Muslim",
+    "hadith_number": 649,
+    "number_as_shown": "Sahīh Muslim - 649",
+    "book": {
+      "number": 5,
+      "name": "The Book of Mosques and Places of Prayer"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 103) (477)",
+      "صحيح مسلم (1/ 459) (649)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 477,
+        "book_number": 8,
+        "book_name": "Prayers (Salat)",
+        "wording_overlap": 0.27
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 649,
+        "book_number": 5,
+        "book_name": "The Book of Mosques and Places of Prayer",
+        "wording_overlap": 1.0
+      }
+    ],
+    "narrator": "Abu Hurayrah",
+    "arabic": "عَنْ أَبِي هُرَيْرَةَ رضي الله عنه قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ:\n«صَلَاةُ الرَّجُلِ فِي جَمَاعَةٍ تَزِيدُ عَلَى صَلَاتِهِ فِي بَيْتِهِ وَصَلَاتِهِ فِي سُوقِهِ بِضْعًا وَعِشْرِينَ دَرَجَةً، وَذَلِكَ أَنَّ أَحَدَهُمْ إِذَا تَوَضَّأَ فَأَحْسَنَ الْوُضُوءَ، ثُمَّ أَتَى الْمَسْجِدَ لَا يَنْهَزُهُ إِلَّا الصَّلَاةُ، لَا يُرِيدُ إِلَّا الصَّلَاةَ، فَلَمْ يَخْطُ خَطْوَةً إِلَّا رُفِعَ لَهُ بِهَا دَرَجَةٌ، وَحُطَّ عَنْهُ بِهَا خَطِيئَةٌ، حَتَّى يَدْخُلَ الْمَسْجِدَ، فَإِذَا دَخَلَ الْمَسْجِدَ كَانَ فِي الصَّلَاةِ مَا كَانَتِ الصَّلَاةُ هِيَ تَحْبِسُهُ، وَالْمَلَائِكَةُ يُصَلُّونَ عَلَى أَحَدِكُمْ مَا دَامَ فِي مَجْلِسِهِ الَّذِي صَلَّى فِيهِ، يَقُولُونَ: اللهُمَّ ارْحَمْهُ، اللهُمَّ اغْفِرْ لَهُ، اللهُمَّ تُبْ عَلَيْهِ، مَا لَمْ يُؤْذِ فِيهِ، مَا لَمْ يُحْدِثْ فِيهِ».",
+    "english": "Abu Hurayrah (may Allah be pleased with him) reported that the Messenger of Allah (may Allah's peace and blessings be upon him) said:\n\"A man's prayer in congregation is twenty-something degrees higher than his prayer in his house and market. When one performs ablution and perfects it, then goes out to the mosque, nothing motivates him except prayer and seeking nothing but prayer. For every step he takes, he is raised one degree and one sin is erased for him until he enters the mosque. When he enters the mosque, he remains in prayer as long as prayer is what keeps him therein. The angels will keep invoking the blessings of Allah on you as long as you are in the place where you performed prayer, saying: 'O Allah, have mercy on him! O Allah, forgive him! O Allah, accept his repentance!' as long as you do not harm anyone therein and do not break your ablution.\"",
+    "length": "long",
+    "url": "https://hadeethenc.com/en/browse/hadith/4566",
+    "show_as_reminder": true,
+    "tags": [
+      "any",
+      "congregation"
+    ],
+    "notes": [
+      "Long text: show in a reading card, never cut it to fit a speech bubble."
+    ]
+  },
+  {
+    "id": "he-3031",
+    "collection": "Sahih Muslim",
+    "hadith_number": 433,
+    "number_as_shown": "Sahīh Muslim - 433",
+    "book": {
+      "number": 4,
+      "name": "The Book of Prayers"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 145) (723)",
+      "صحيح مسلم (1/ 324) (433)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 723,
+        "book_number": 10,
+        "book_name": "Call to Prayers (Adhaan)",
+        "wording_overlap": 0.33
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 433,
+        "book_number": 4,
+        "book_name": "The Book of Prayers",
+        "wording_overlap": 1.0
+      }
+    ],
+    "narrator": "Anas ibn Mālik",
+    "arabic": "عَنْ أَنَسِ بْنِ مَالِكٍ رضي الله عنه قَالَ: قَالَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ:\n«سَوُّوا صُفُوفَكُمْ، فَإِنَّ تَسْوِيَةَ الصَّفِّ مِنْ تَمَامِ الصَّلَاةِ».",
+    "english": "Anas ibn Mālik (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said:\n\"Straighten your rows, for indeed, straightening the row is from the perfection of the prayer.\"",
+    "length": "short",
+    "url": "https://hadeethenc.com/en/browse/hadith/3031",
+    "show_as_reminder": true,
+    "tags": [
+      "congregation"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-5436",
+    "collection": "Sahih Muslim",
+    "hadith_number": 669,
+    "number_as_shown": "Sahīh Muslim - 669",
+    "book": {
+      "number": 5,
+      "name": "The Book of Mosques and Places of Prayer"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 133) (662)",
+      "صحيح مسلم (1/ 463) (669)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 662,
+        "book_number": 10,
+        "book_name": "Call to Prayers (Adhaan)",
+        "wording_overlap": 0.36
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 669,
+        "book_number": 5,
+        "book_name": "The Book of Mosques and Places of Prayer",
+        "wording_overlap": 1.0
+      }
+    ],
+    "narrator": "Abu Hurayrah",
+    "arabic": "عَنْ أَبِي هُرَيْرَةَ رضي الله عنه عَنِ النَّبِيِّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ:\n«مَنْ غَدَا إِلَى الْمَسْجِدِ أَوْ رَاحَ أَعَدَّ اللهُ لَهُ فِي الْجَنَّةِ نُزُلًا، كُلَّمَا غَدَا أَوْ رَاحَ».",
+    "english": "Abu Hurayrah (may Allah be pleased with him) reported that the Prophet (may Allah's peace and blessings be upon him) said:\n\"Whoever goes to the mosque in the morning or the evening, Allah has prepared an abode for him in Paradise every time he goes in the morning or the evening.\"",
+    "length": "medium",
+    "url": "https://hadeethenc.com/en/browse/hadith/5436",
+    "show_as_reminder": true,
+    "tags": [
+      "mosque"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-65091",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 444,
+    "number_as_shown": "Sahīh Al-Bukhāri - 444",
+    "book": {
+      "number": 8,
+      "name": "Prayers (Salat)"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 96) (444)",
+      "صحيح مسلم (1/ 495) (714)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 444,
+        "book_number": 8,
+        "book_name": "Prayers (Salat)",
+        "wording_overlap": 1.0
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 714,
+        "book_number": 6,
+        "book_name": "The Book of Prayer - Travellers",
+        "wording_overlap": 1.0
+      }
+    ],
+    "narrator": "Abu Qatādah as-Salami",
+    "arabic": "عَنْ ‌أَبِي قَتَادَةَ السَّلَمِيِّ رضي الله عنه أَنَّ رَسُولَ اللهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ:\n«إِذَا دَخَلَ أَحَدُكُمُ الْمَسْجِدَ فَلْيَرْكَعْ رَكْعَتَيْنِ قَبْلَ أَنْ يَجْلِسَ».",
+    "english": "Abu Qatādah as-Salami (may Allah be pleased with him) reported: The Messenger of Allah (may Allah’s peace and blessings be upon him) said:\n\"When anyone of you enters the mosque, let him offer two Rak‘ahs before he sits down.\"",
+    "length": "short",
+    "url": "https://hadeethenc.com/en/browse/hadith/65091",
+    "show_as_reminder": true,
+    "tags": [
+      "mosque"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-3013",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 611,
+    "number_as_shown": "Sahīh Al-Bukhāri - 611",
+    "book": {
+      "number": 10,
+      "name": "Call to Prayers (Adhaan)"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 126) (611)",
+      "صحيح مسلم (1/ 288) (383)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 611,
+        "book_number": 10,
+        "book_name": "Call to Prayers (Adhaan)",
+        "wording_overlap": 1.0
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 383,
+        "book_number": 4,
+        "book_name": "The Book of Prayers",
+        "wording_overlap": 1.0
+      }
+    ],
+    "narrator": "Abu Sa‘īd al-Khudri",
+    "arabic": "عَنْ أَبِي سَعِيدٍ الخُدْرِيِّ رضي الله عنه أَنَّ رَسُولَ اللَّهِ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ:\n«إِذَا سَمِعْتُمُ النِّدَاءَ، فَقُولُوا مِثْلَ مَا يَقُولُ المُؤَذِّنُ».",
+    "english": "Abu Sa‘īd al-Khudri (may Allah be pleased with him) reported that the Messenger of Allah (may Allah's peace and blessings be upon him) said:\n\"When you hear the Adhan (call to prayer), repeat what the Muezzin says.\"",
+    "length": "short",
+    "url": "https://hadeethenc.com/en/browse/hadith/3013",
+    "show_as_reminder": true,
+    "tags": [
+      "adhan"
+    ],
+    "notes": []
+  },
+  {
+    "id": "he-3313",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 164,
+    "number_as_shown": "Sahīh Al-Bukhāri - 164",
+    "book": {
+      "number": 4,
+      "name": "Ablutions (Wudu')"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (1/ 44) (164)",
+      "صحيح مسلم (1/ 204) (226)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 164,
+        "book_number": 4,
+        "book_name": "Ablutions (Wudu')",
+        "wording_overlap": 1.0
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 226,
+        "book_number": 2,
+        "book_name": "The Book of Purification",
+        "wording_overlap": 0.82
+      }
+    ],
+    "narrator": "Humrān",
+    "arabic": "عَنْ ‌حُمْرَانَ مَوْلَى عُثْمَانَ بْنِ عَفَّانَ رضي الله عنه:\nأَنَّهُ رَأَى عُثْمَانَ بْنَ عَفَّانَ دَعَا بِوَضُوءٍ، فَأَفْرَغَ عَلَى يَدَيْهِ مِنْ إِنَائِهِ، فَغَسَلَهُمَا ثَلَاثَ مَرَّاتٍ، ثُمَّ أَدْخَلَ يَمِينَهُ فِي الْوَضُوءِ، ثُمَّ تَمَضْمَضَ وَاسْتَنْشَقَ وَاسْتَنْثَرَ، ثُمَّ غَسَلَ وَجْهَهُ ثَلَاثًا، وَيَدَيْهِ إِلَى الْمِرْفَقَيْنِ ثَلَاثًا، ثُمَّ مَسَحَ بِرَأْسِهِ، ثُمَّ غَسَلَ كُلَّ رِجْلٍ ثَلَاثًا، ثُمَّ قَالَ: رَأَيْتُ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ يَتَوَضَّأُ نَحْوَ وُضُوئِي هَذَا، وَقَالَ: «مَنْ تَوَضَّأَ نَحْوَ وُضُوئِي هَذَا ثُمَّ صَلَّى رَكْعَتَيْنِ لَا يُحَدِّثُ فِيهِمَا نَفْسَهُ غَفَرَ اللهُ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ».",
+    "english": "Humrān, the freed slave of 'Uthmān ibn' Affān, reported that he saw 'Uthmān ibn' Affān asking (for water) to perform ablution, and he poured water from his vessel over his hands and washed them thrice and then put his right hand in the water and rinsed his mouth and washed his nose by putting water in it and then blowing it out. Then, he washed his face thrice and his forearms up to the elbows thrice. Then, he passed his wet hands over his head and washed each foot thrice. After that, he said: \"I saw the Prophet (may Allah's peace and blessings be upon him) perform ablution like this ablution of mine, and he said: 'If anyone performs ablution like this ablution of mine and offers two Rak'ahs during which he does not think of anything else, Allah will forgive his past sins.'\"",
+    "length": "long",
+    "url": "https://hadeethenc.com/en/browse/hadith/3313",
+    "show_as_reminder": true,
+    "tags": [
+      "wudu"
+    ],
+    "narrator_companion": "'Uthmān ibn' Affān",
+    "notes": [
+      "Long text: show in a reading card, never cut it to fit a speech bubble."
+    ]
+  },
+  {
+    "id": "he-65849",
+    "collection": "Sahih al-Bukhari",
+    "hadith_number": 1149,
+    "number_as_shown": "Sahīh Al-Bukhāri - 1149",
+    "book": {
+      "number": 19,
+      "name": "Prayer at Night (Tahajjud)"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (2/ 53) (1149)",
+      "صحيح مسلم (4/ 1910) (2458)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 1149,
+        "book_number": 19,
+        "book_name": "Prayer at Night (Tahajjud)",
+        "wording_overlap": 1.0
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 2458,
+        "book_number": 44,
+        "book_name": "The Book of the Merits of the Companions",
+        "wording_overlap": 0.5
+      }
+    ],
+    "narrator": "Abu Hurayrah",
+    "arabic": "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ أَنَّ النَّبِيَّ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ قَالَ لِبِلاَلٍ عِنْدَ صَلاَةِ الفَجْرِ:\n«يَا بِلاَلُ، حَدِّثْنِي بِأَرْجَى عَمَلٍ عَمِلْتَهُ فِي الإِسْلاَمِ، فَإِنِّي سَمِعْتُ دَفَّ نَعْلَيْكَ بَيْنَ يَدَيَّ فِي الجَنَّةِ» قَالَ: مَا عَمِلْتُ عَمَلًا أَرْجَى عِنْدِي أَنِّي لَمْ أَتَطَهَّرْ طَهُورًا، فِي سَاعَةِ لَيْلٍ أَوْ نَهَارٍ، إِلَّا صَلَّيْتُ بِذَلِكَ الطُّهُورِ مَا كُتِبَ لِي أَنْ أُصَلِّيَ.",
+    "english": "Abu Hurayrah (may Allah be pleased with him) reported that the Prophet (ﷺ) said to Bilāl at the time of the Fajr prayer:\n\"O Bilāl, tell me of the most rewarding deed you have done in Islam, for verily I heard the scuffle of your sandals ahead of me in Paradise.\" He (Bilāl) said: I do not consider any deed I have done more rewarding except that I never made ablution at any time of night or day without praying with that ablution as much as was ordained for me to pray.",
+    "length": "long",
+    "url": "https://hadeethenc.com/en/browse/hadith/65849",
+    "show_as_reminder": true,
+    "tags": [
+      "wudu"
+    ],
+    "notes": [
+      "Long text: show in a reading card, never cut it to fit a speech bubble."
+    ]
+  },
+  {
+    "id": "he-3107",
+    "collection": "Sahih Muslim",
+    "hadith_number": 851,
+    "number_as_shown": "Sahīh Muslim - 851",
+    "book": {
+      "number": 7,
+      "name": "The Book of Prayer - Friday"
+    },
+    "reported_by": "Agreed upon",
+    "grade": "Authentic",
+    "reference_ar_as_shown": [
+      "صحيح البخاري (2/ 13) (934)",
+      "صحيح مسلم (2/ 583) (851)"
+    ],
+    "all_numbers": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": 934,
+        "book_number": 11,
+        "book_name": "Friday Prayer",
+        "wording_overlap": 0.38
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": 851,
+        "book_number": 7,
+        "book_name": "The Book of Prayer - Friday",
+        "wording_overlap": 1.0
+      }
+    ],
+    "narrator": "Abu Hurayrah",
+    "arabic": "عن أبِي هُرَيرةَ رضي الله عنه أنَّ رسول الله صلى الله عليه وسلمَ قال:\n«إذا قُلْتَ لِصَاحِبِكَ: أَنْصِتْ، يومَ الجمعةِ، والْإِمامُ يَخْطُبُ، فَقَدْ لَغَوْتَ».",
+    "english": "Abu Hurayrah (may Allah be pleased with him) reported: The Messenger of Allah (may Allah's peace and blessings be upon him) said:\n\"If you say to your companion 'listen' on Friday while the Imām is delivering the sermon, you have thus engaged in idle talk.\"",
+    "length": "short",
+    "url": "https://hadeethenc.com/en/browse/hadith/3107",
+    "show_as_reminder": true,
+    "tags": [
+      "jumuah"
+    ],
+    "notes": []
+  }
+]

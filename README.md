@@ -49,8 +49,8 @@ start fresh.
 
 ## What it does
 
-**Reminders.** On by default: rest your eyes (every 20 minutes, with a 20 second break), drink water, stretch and
-posture, wash your face, meals. Included but switched off until you want them: brush teeth, lotion, sunscreen,
+**Reminders.** On by default: rest your eyes (every 20 minutes, with a 20 second break), drink water, stretch
+(a guided minute), wash your face, meals. Included but switched off until you want them: brush teeth, lotion, sunscreen,
 breakfast, lunch, dinner, short walk, deep breathing, wash hands, wind down for sleep, posture check, medicine,
 vitamins, eye drops. Add your own, change intervals or set times and messages, switch any of them off. Only one
 reminder shows at a time, so they do not pile up.
@@ -61,6 +61,9 @@ empty plate). A custom reminder can use any of the 20 through **Animation** in i
 app and play on any character, including ones you import; no AI service is involved. A character with a human
 skeleton brings the prop to its mouth or face with its own hands (anything it normally carries, such as a sword or a
 book, is put away meanwhile); other models get floating props with body motion.
+
+**Sounds.** Every character has its own voice and footsteps, every activity its own sounds, and each of the six
+anger levels sounds crosser than the last. Volume, mute and a way to listen to all of them are in Settings > Behaviour.
 
 **Answers.** Yes gives a reward: a happy animation, confetti, a soft sound and points. No raises the anger level
 and the reminder comes back later. Snooze (5, 10 or 15 minutes) and the close button are always there below
@@ -88,18 +91,53 @@ reminder still arrives but does not get in the way:
 - Choose between the small card, sound only, or waiting silently until the game is over.
 - Exclusive fullscreen and Windows presentation mode: no window is shown at all, because showing one could
   minimise the game. You can have a soft chime instead; the reminder is held and shown after the game.
-- The dimmed eye-rest break never runs during a game. It is offered afterwards.
+- Full-screen breaks never run during a game. They are offered afterwards.
 
 Detection only asks Windows which window is in front. Nothing is injected into or hooked in any game.
 
-## Eye-rest breaks
+## Water goal
 
-Yes on "Rest your eyes" (20 seconds; the length is editable per reminder) fades every screen to near-black with a
-calm animation and a countdown, so it is obvious the PC is still on. The same happens for any reminder that uses the
-eye-rest or sit-back animation and has a break length; other timed breaks (a stretch) count down in the bubble. **Esc** or **Skip** ends
-it at any moment, and a timer in the main process removes the overlay even if its page stops responding. The
-display is kept awake meanwhile. A finished break gives the full reward, a skipped one half. Switch the dimming
-off with **Dim the screen during eye-rest breaks**.
+**Settings > Water** shows today's glasses. Each Yes to a water reminder adds one (so does the tray menu), and once the
+goal is reached there are no more water reminders, and no anger about water, until the next day. The goal is 2000 ml
+(8 glasses). Optional details adjust it: weight, sex, exercise, hot climate, pregnancy, breastfeeding. BMI and height are
+not asked, because no guideline sets water needs by them. With **I have a fluid limit** (kidney or heart disease,
+dialysis) nothing is calculated; you can enter the amount your doctor gave you. It is a guide for healthy adults, not
+medical advice. The reminders are spread over your day (about every 1 h 40 min by default) until you pick your own interval.
+
+## Prayer times
+
+Settings, **Prayer**. Off until you switch it on and set a city, coordinates or your mosque's times. Times are calculated
+on this computer (method: Karachi, Asr: Hanafi, both can be changed) and can be corrected by up to 30 minutes per prayer.
+Compare them with your mosque's timetable once.
+
+- One reminder per prayer, only inside its time and a while before it ends. One that could not be shown in time is dropped.
+- The character walks in, greets, points at a plain card and leaves. No anger levels, points or streaks, and never full screen.
+- **Going to pray** also holds the other reminders for 15 minutes. **Remind me later** comes back after 15 minutes if there is still time.
+- With **I attend Jumu'ah** on, Friday's Dhuhr is replaced by your mosque's Jumu'ah time.
+- The card can show a hadith, picked at random, none twice until all 15 were shown. All are in both Sahih al-Bukhari and Sahih
+  Muslim; text and translation are from HadeethEnc.com, unchanged. The small game view leaves the hadith out rather than shorten it.
+
+## Full-screen breaks
+
+A Yes to one of these fades every screen to near-black and runs a routine, step by step, with a timer. The character
+does it with you; small or non-human ones tip, stretch and bob as far as their body allows.
+
+| Routine | Length | Steps |
+|---|---|---|
+| Stretch | 1 min | neck (both sides), shoulders, arms and hands, back, hips and legs (both sides) |
+| Rest your eyes | 20 s | look far away, blink |
+| Deep breathing | 1 min | in for 4 s, out for 6 s |
+| Wash hands | 50 s, never under 40 s | wet, soap, 25 s of rubbing (palms, backs, between, thumbs, nails), rinse, dry with a fresh towel |
+| Brush teeth | 2 min | the usual steps |
+| Sit back, wash face, lotion | only if you give them a break length | |
+
+A walk counts down in the speech bubble. Posture, sunscreen, sleep and meals show a short card. Medicine, vitamins and
+eye drops never get advice. Lengths are editable per reminder.
+
+**Esc** or **Skip** ends a routine
+at any moment, and a timer in the main process removes the overlay even if its page stops responding. The
+display is kept awake meanwhile. A finished break gives the full reward, a skipped one half. With **Full-screen
+breaks** switched off (Settings, Behaviour) the steps count down in the speech bubble.
 
 ## Characters
 
@@ -138,7 +176,7 @@ for important medicine.** It gives no medical advice.
 ## Privacy
 
 No telemetry, no accounts and no network calls while the app runs: every request that is not one of the app's own
-local files is blocked. "Open at login" is off unless you switch it on.
+local files is blocked. The water details and your place for prayer times are stored in the settings file on this computer and nowhere else. "Open at login" is off unless you switch it on.
 
 ## Limits
 

@@ -6,10 +6,13 @@ import { Effects } from '../three/effects.js';
 import { loadCharacter } from '../three/loadCharacter.js';
 import { Bubble } from './bubble.js';
 import { Sound } from './audio.js';
+import { SOFT, stayPlan, GUIDE_SOUNDS } from './soundbank.js';
 import { Performer } from '../three/performer.js';
 import { ActivityPlayer } from '../three/activityPlayer.js';
 import { activityFor, activityYesLine, activityNoLine, quenches } from '../../shared/activities.js';
 import { Sequencer, Cancelled, clamp, damp, rand } from '../common/util.js';
+import { guideFor, breakSeconds, stepAt } from '../../shared/guides.js';
+import { SLOW_DOWN, LIMIT_TEXT } from '../../shared/water.js';
 import { yesLine, noLines, snoozeLine, dismissLine, timeoutLine, breakCopy, stayLine, stayAgainLine, reliefLine, milestoneLines, lastConfirmedText, notedLine } from '../../shared/copy.js';
 
 const PX_PER_UNIT = 300;
@@ -95,6 +98,7 @@ export class Director {
   async applyConfig(config) {
     this.config = config;
     this.sound.configure(config.sound || {});
+    this.sound.warm();                    // every visit has a fresh page: open the audio device while the model loads
     this.bubble.setTheme(config.theme === 'dark' ? 'dark' : 'light');
     document.documentElement.dataset.theme = config.theme === 'dark' ? 'dark' : 'light';
     const rm = this.reducedMotion();
@@ -114,6 +118,7 @@ export class Director {
     this.character = character;
     this.activity.setCharacter(character);
     this.characterKey = key;
+    this.sound.setCharacter(fallback ? null : descriptor, character.style);
     this.stage.scene.add(character.root);
     character.root.visible = false;
     this.bindCharacter();
@@ -124,22 +129,21 @@ export class Director {
     const ch = this.character; const fx = this.effects; const snd = this.sound;
     const v = new THREE.Vector3();
     this.offs = [
-      ch.events.on('footstep', (e) => { snd.footstep(e && e.style); if (e && e.style === 'angry') fx.dust(v.set(ch.root.position.x, 0, 0), 2); }),
+      ch.events.on('cue', (e) => { if (!this.visit || !this.visit.prayer) snd.body(e); }),          // everything audible, a moment before its pose
+      ch.events.on('footstep', (e) => { if (e && e.style === 'angry') fx.dust(v.set(ch.root.position.x, 0, 0), 2); }),
       ch.events.on('stomp', (e) => {
         const s = (e && e.strength) || 1;
         fx.shockwave(v.set(ch.root.position.x, 0, 0.05), s);
         if (!this.reducedMotion()) this.stage.shake(0.012 * s);
-        snd.stomp(s);
         if (s > 1.2) this.bubble.shake(true);
       }),
-      ch.events.on('apex', () => { fx.confetti(ch.topPosition(v), { count: 120 }); fx.sparkles(ch.topPosition(v), 6); snd.whoosh(); }),
-      ch.events.on('land', (e) => { snd.land((e && e.strength) || 1); fx.dust(v.set(ch.root.position.x, 0, 0), 3); }),
+      ch.events.on('apex', () => { fx.confetti(ch.topPosition(v), { count: 120 }); fx.sparkles(ch.topPosition(v), 6); }),
+      ch.events.on('land', () => { fx.dust(v.set(ch.root.position.x, 0, 0), 3); }),
       ch.events.on('huff', (e) => {
         ch.headPosition(v);
         fx.huff(v, this.side === 'left' ? -1 : 1, !!(e && e.soft));
-        snd.huff(!!(e && e.soft));
       }),
-      ch.events.on('steam', () => { fx.steam(ch.headPosition(v), (ch.headRadius || 0.3) * 0.95); snd.steam(); })
+      ch.events.on('steam', () => { fx.steam(ch.headPosition(v), (ch.headRadius || 0.3) * 0.95); })
     ];
   }
   unbindCharacter() { for (const off of this.offs) off(); this.offs = []; }
@@ -169,6 +173,7 @@ export class Director {
           if (ch.setScale) ch.setScale(this.baseScale * this.zoom);
           if (this.bubble.open) this.placeBubble();
         }
+        ch.lead = this.sound.lead();
         this.updateLook();
         this.stage.rimResponse = ch.lightResponse || 1;
         this.activity.update(dt);
@@ -240,7 +245,7 @@ export class Director {
   }
 
   onCanvasClick(e) {
-    if (!this.asking || !this.character) return;
+    if (!this.asking || !this.character || (this.visit && this.visit.prayer)) return;
     if (!this.characterHit(e.clientX, e.clientY)) return;
     const ch = this.character;
     const v = ch.topPosition(new THREE.Vector3());
@@ -270,6 +275,7 @@ export class Director {
       this.side = v.stage.side === 'left' ? 'left' : 'right';
       this.compact = !!(v.game && v.game.compact);
       v.act = activityFor(v.reminder);
+      this.soft = this.compact || (v.gentle != null ? !!v.gentle : !!(v.act && v.act.gentle));
       this.pendingKey = null;
       document.body.classList.toggle('is-compact', this.compact);
       this.edgeEl.dataset.side = this.side;
@@ -284,15 +290,19 @@ export class Director {
       if (ch.setSprout) ch.setSprout(sproutStageFor(v.progress.streak));
       ch.setReducedMotion(rm);
       ch.pointDir = this.side === 'left' ? 1 : -1;
-      this.sound.duck(1);
+      this.loud();
 
       const edge = (this.side === 'left' ? this.anchorPx : this.size.w - this.anchorPx) / PX_PER_UNIT;
       const off = edge + Math.max(0.45, ch.height * 0.5) + 0.12;
       const startX = this.side === 'left' ? -off : off;
+      this.effects.clear();
+      await this.firstFrame(v.act);
+      if (this.visit !== v) return;
       ch.place(startX, startX > 0 ? -Math.PI / 2 : Math.PI / 2);
       ch.root.visible = true;
-      this.effects.clear();
       this.start();
+
+      if (v.prayer) { await this.prayerVisit(v); return; }
 
       const level = clamp(v.level || 0, 0, 6);
       const mood = level ? `angry${level}` : 'neutral';
@@ -337,16 +347,46 @@ export class Director {
     }
   }
 
+  /**
+   * Draws the character once where it will stand, on a hidden canvas, and waits for the audio device. The first
+   * drawing compiles shaders and uploads textures; without this the walk-in would stutter just as it comes into view.
+   */
+  async firstFrame(act) {
+    const ch = this.character;
+    this.canvas.style.opacity = '0';
+    try {
+      ch.place(0, 0);
+      ch.root.visible = true;
+      ch.update(0.001);
+      this.effects.warm(true); this.activity.warm(act, true);
+      this.stage.render();
+      const frame = () => new Promise((r) => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
+      for (const view of ['reply', 'ask']) { this.bubble.warm(view); await frame(); await frame(); }
+      this.stage.render();
+      await Promise.all([frame().then(frame), this.sound.ready()]);
+    } finally {
+      this.bubble.warm(null);
+      this.effects.warm(false); this.activity.warm(act, false);
+      ch.root.visible = false;
+      this.stage.render();
+      this.canvas.style.opacity = '';
+    }
+  }
+
   /** Shows the question and waits for the answer. Returns null when the visit ended meanwhile. */
   async ask(v, level, { stay = false, quiet = false } = {}) {
     const ch = this.character;
     this.asking = true;
     this.placeBubble();
-    if (!quiet) this.sound.pop();
     const act = v.act;
+    if (!quiet) {
+      this.sound.pop();
+      if (level < 2) this.sound.hello({ at: 0.1 });
+      this.sound.arrive(act && act.id, { at: level < 2 ? 0.55 : 0.14 });
+    }
     const keys = v.game && v.game.hotkeys ? v.game.hotkeys : null;
     const answerP = this.bubble.ask({
-      reminder: v.reminder, level, snoozeMin: v.config.snoozeMin, stay, hotkeys: keys,
+      reminder: v.reminder, level, snoozeMin: v.config.snoozeMin, stay, hotkeys: keys, water: v.water,
       kicker: v.breakOwed ? 'Your break is waiting' : (v.gentle || (act && act.gentle) ? lastConfirmedText(v.lastYesAt != null ? v.lastYesAt : v.reminder.lastYesAt) : (keys && keys.failed && keys.failed.length ? 'Some answer keys are taken' : ''))
     });
     this.placeBubble();
@@ -365,9 +405,10 @@ export class Director {
     this.asking = false;
     if (this.visit !== v) return null;
     ch.stopAction();
+    if (stay) this.loud();               // it may have gone quiet while it waited
     this.sound.click();
     const kind = timedOut ? (this.compact ? 'gameTimeout' : 'timeout') : ans.kind;
-    const breakSec = v.reminder.breakSec || 0;
+    const breakSec = breakSeconds(v.reminder);
     // Yes to a timed break with the dimmed screen: the app answers the scheduler once the break is over
     if (kind === 'yes' && breakSec > 0 && !this.compact && v.rest && v.rest.blackout && this.api.takeBreak) return { kind, res: null, blackout: true };
     const extra = { snoozeMin: ans.snoozeMin };
@@ -382,13 +423,26 @@ export class Director {
     if (!v.act) return () => {};
     let on = true;
     (async () => {
-      let wait = first;
+      let wait = first; let turn = 0;
       while (on && this.visit === v) {
         await this.seq.wait(wait);
         if (!on || this.visit !== v || !this.asking) break;
         this.character.stopAction();
-        await this.activity.perform(v.act);
+        await this.activity.perform(v.act, { loud: [1, 0.5][turn++] || 0 });       // heard twice, then only seen
         wait = rand(9, 14);
+      }
+    })().catch(() => {});
+    return () => { on = false; this.activity.stopPerform(); };
+  }
+
+  /** During a countdown in the bubble the character goes on doing it, with short rests. */
+  keepActing(v, act) {
+    let on = true;
+    (async () => {
+      let round = 0;
+      while (on && this.visit === v) {
+        await this.activity.perform(act, { loud: [0.7, 0.4][round++] || 0 });
+        if (on) await this.seq.wait(act.id === 'walk' ? 0.6 : 3);
       }
     })().catch(() => {});
     return () => { on = false; this.activity.stopPerform(); };
@@ -401,7 +455,16 @@ export class Director {
     else if (kind === 'yes' || kind === 'no') this.bubble.choose(kind);
   }
 
-  playSound(name) { if (name === 'chime') this.sound.chime(); }
+  /** A sound without a visit (a reminder held back during a game): a chime, then what it is about. */
+  playSound({ name, activity, volume } = {}) {
+    if (name !== 'chime') return;
+    if (volume != null && !this.visit) { this.sound.configure({ enabled: true, volume }); this.sound.duck(1); }
+    this.sound.chime();
+    if (activity) this.sound.arrive(activity, { at: 0.95, k: SOFT });
+  }
+
+  /** Full level for this visit: softer for medicine and the like, and in the small game view. */
+  loud(k = 1) { this.sound.duck(k * (this.soft ? SOFT : 1)); }
 
   async applyConfigForVisit(config) {
     this.config = config;
@@ -430,11 +493,49 @@ export class Director {
     await ch.walkTo(x, style);
   }
 
+  /**
+   * A prayer reminder: the character comes in quietly, greets, points at the card and leaves. The card is plain text,
+   * not its speech. No voice, steps, effects, acting or reaction to the answer; one soft chime at most.
+   */
+  async prayerVisit(v) {
+    const ch = this.character; const seq = this.seq;
+    const alone = v.prayer.card;                              // card only, without the character
+    this.bubble.el.classList.toggle('no-tail', alone);
+    ch.setMood('neutral');
+    this.stage.setMood('neutral');
+    if (alone) { ch.root.visible = false; ch.place(0, 0); }
+    else {
+      await seq.wait(0.15);
+      await ch.walkTo(0, 'normal');
+      await ch.turnTo((ch.standTurn || 0) * ch.pointDir);
+      await ch.act('greet');
+    }
+    if (this.visit !== v) return;
+    const keys = (v.game && v.game.hotkeys) || null;
+    const answerP = this.bubble.prayer({ title: v.reminder.title, sub: v.reminder.message, hadith: v.prayer.hadith, hotkeys: keys });
+    this.placeBubble();
+    this.updateInteractive();
+    if (v.prayer.chime) this.sound.chime();
+    if (!alone) seq.after(0.4, () => { if (this.visit === v) ch.act('point'); });
+    this.asking = true;
+    if (this.pendingKey) { const k = this.pendingKey; this.pendingKey = null; seq.after(0.45, () => { if (this.asking && this.visit === v) this.hotkey(k); }); }
+    const stop = seq.after(Math.max(120, v.config.noAnswerSec || 0), () => this.bubble.settle('timeout'));
+    const { kind } = await answerP;
+    stop();
+    this.asking = false;
+    if (this.visit !== v) return;
+    ch.stopAction();
+    await this.api.answer(kind, {});
+    if (this.visit !== v) return;
+    if (alone) { this.bubble.hide(); this.updateInteractive(); await seq.wait(0.25); }
+    else await this.leave('normal');
+  }
+
   async reactYes(v, res, out = {}) {
     const ch = this.character; const seq = this.seq;
-    const breakSec = v.reminder.breakSec || 0;
-    const act = v.act;
-    this.sound.duck(1);
+    const breakSec = breakSeconds(v.reminder);
+    const act = v.act; const guide = guideFor(v.reminder);
+    this.loud();
     this.activity.cheerUp();          // a consequence cartoon that was waiting recovers
     let skipped = false;
     if (out.blackout) {
@@ -442,7 +543,7 @@ export class Director {
       this.performer.calm();
       ch.setMood('calm');
       this.stage.setMood('calm');
-      this.bubble.reply({ tone: 'calm', line: 'Lovely. Dimming the screen for you.', follow: 'Esc or Skip ends it at any time.' });
+      this.bubble.reply({ tone: 'calm', line: guide && !guide.calm ? 'Lovely. Let us do it together.' : 'Lovely. Dimming the screen for you.', follow: 'Esc or Skip ends it at any time.' });
       this.placeBubble();
       await seq.wait(1.2);
       this.bubble.hide();
@@ -462,7 +563,6 @@ export class Director {
       } else {
         res = r.result || { kind: 'yes', pointsAwarded: 0, streak: v.progress.streak, prevLevel: v.level || 0 };
         skipped = !r.completed;
-        if (!skipped) this.sound.chime();
       }
     }
     const prev = res.prevLevel != null ? res.prevLevel : (v.level || 0);
@@ -481,14 +581,19 @@ export class Director {
     const ms = res.milestone || 0;
     let line = act ? activityYesLine(act) : yesLine(v.reminder.icon); let follow = v.gentle || (act && act.gentle) ? notedLine() : '';
     if (ms) ({ line, follow } = milestoneLines(ms));
-    else if (out.blackout) line = skipped ? 'Cut short, but it still counts.' : breakCopy(v.reminder.icon, breakSec).done;
+    else if (out.blackout) line = skipped ? 'Cut short, but it still counts.' : (guide ? guide.done : breakCopy(v.reminder.icon, breakSec).done);
+    const water = res.water || null;
+    if (water && !ms) {
+      if (water.reachedNow) { line = 'You reached your water goal today!'; follow = 'No more water reminders until tomorrow.'; }
+      else follow = water.fast ? SLOW_DOWN : water.restricted ? LIMIT_TEXT : '';
+    }
     this.bubble.reply({
       tone: 'good', line, follow, points: res.pointsAwarded || 0, streak: res.streak || 0, streakGrew: !!res.streakGrew,
-      badge: ms ? `${ms} in a row` : '', onTick: () => this.sound.point()
+      badge: ms ? `${ms} in a row` : '', water, onTick: () => this.sound.point()
     });
     this.placeBubble();
     if (act && !this.compact) this.activity.reward(act).catch(() => {});
-    await this.performer.cheer({ milestone: ms });
+    await this.performer.cheer({ milestone: ms || (water && water.reachedNow && !this.compact ? 1 : 0), activity: act });
     if (this.visit !== v) return;
     if (ch.setSprout) ch.setSprout(sproutStageFor(res.streak || 0));
     if (breakSec > 0 && this.compact) {
@@ -500,9 +605,18 @@ export class Director {
       const copy = breakCopy(v.reminder.icon, breakSec);
       ch.setMood('calm');
       this.stage.setMood('calm');
-      const completed = await this.bubble.breakCountdown({
-        seconds: breakSec, title: copy.title, text: copy.text, clock: (fn) => this.clock(fn)
+      const steps = guide ? guide.steps : null;
+      const stopActing = steps ? this.keepActing(v, act) : () => {};
+      const counting = this.bubble.breakCountdown({
+        seconds: breakSec, title: steps ? steps[0].name : copy.title, text: steps ? steps[0].text : copy.text, clock: (fn) => this.clock(fn),
+        onSecond: (left) => {
+          const s = steps && steps[stepAt(steps, breakSec - left)];
+          if (s && left > 0 && this.bubble.breakStep(s)) { if (!guide.rhythm) this.sound.play(GUIDE_SOUNDS.step); this.placeBubble(); }
+        }
       });
+      this.placeBubble();
+      const completed = await counting;
+      stopActing();
       this.placeBubble();
       if (this.visit !== v) return;
       if (completed) {
@@ -510,12 +624,27 @@ export class Director {
         ch.setMood('happy');
         this.stage.setMood('happy');
         this.effects.sparkles(ch.topPosition(new THREE.Vector3()), 6);
-        this.bubble.reply({ tone: 'good', line: copy.done, streak: res.streak || 0 });
+        this.bubble.reply({ tone: 'good', line: guide ? guide.done : copy.done, streak: res.streak || 0 });
         this.placeBubble();
         await seq.wait(1.6);
       }
+    } else if (guide && guide.kind === 'card' && !this.compact) {
+      await seq.wait(ms ? 1.7 : 0.9);
+      ch.setMood('content');
+      const shown = this.bubble.card({ ...guide, icon: v.reminder.icon });
+      this.placeBubble();
+      this.updateInteractive();
+      const stopCard = seq.after(this.cursor.inside ? 24 : 15, () => this.bubble.settle('done'));
+      const pick = await shown;
+      stopCard();
+      if (this.visit !== v) return;
+      if (pick.kind === 'follow-up' && this.api.followUp) {
+        const ok = await this.api.followUp();
+        if (this.visit !== v) return;
+        if (ok) { this.bubble.reply({ tone: 'calm', line: 'Okay. I will be back in 2 hours.' }); this.placeBubble(); await seq.wait(1.4); }
+      }
     } else {
-      await seq.wait(ms ? 1.7 : 1.1);
+      await seq.wait(ms ? 1.7 : water ? 1.8 : 1.1);
     }
     this.bubble.hide();
     this.updateInteractive();
@@ -558,8 +687,9 @@ export class Director {
         while (waiting && this.visit === v) {
           await seq.wait(idles < 4 ? rand(5, 8) : rand(13, 21));
           if (!waiting || this.visit !== v) break;
-          this.sound.duck(idles < 3 ? 1 : idles < 6 ? 0.5 : 0.25);     // it stays, but it does not stay loud
-          await this.performer.maxIdle(idles, { quiet: idles >= 8 });
+          const plan = stayPlan(idles);                                // it stays, but it does not stay loud
+          this.loud(plan.duck);
+          await this.performer.maxIdle(idles, { quiet: !plan.nudge });
           idles += 1;
           if (waiting && this.visit === v) this.placeBubble();
         }
@@ -570,7 +700,6 @@ export class Director {
       if (out.kind === 'yes') { await this.reactYes(v, out.res, out); return; }
       if (out.kind !== 'no') continue;
       round += 1;
-      this.sound.duck(1);
       this.bubble.reply({ tone: 'grump', line: stayAgainLine(), level: 6 });
       this.placeBubble();
       await this.performer.maxIdle(round + 3);
@@ -642,6 +771,7 @@ export class Director {
     this.pendingKey = null;
     this.activity.stop();
     this.performer.calm();
+    this.sound.stopAll();
     this.sound.duck(1);
     if (this.bubble.cancelBreak) this.bubble.cancelBreak();
     this.bubble.settle('dismiss');

@@ -376,6 +376,7 @@ button.sidetile:hover .sidetile-ic { background: var(--accent); color: var(--acc
 .row-control { flex: none; display: flex; align-items: center; transition: opacity 0.2s; }
 .row.is-disabled .row-control { opacity: 0.4; pointer-events: none; }
 .row.is-disabled .row-label { color: var(--ink-2); }
+.hear { display: flex; align-items: center; gap: 6px; }
 .range { display: flex; align-items: center; gap: 10px; }
 .range-to { color: var(--ink-3); font-size: 13px; }
 
@@ -565,3 +566,19 @@ button.sidetile:hover .sidetile-ic { background: var(--accent); color: var(--acc
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---- water ---- */
+.water-card { margin-bottom: 4px; flex-wrap: wrap; }
+.water-ic { background: color-mix(in srgb, #3f9fdc 16%, transparent); color: #2f8ac4; }
+.water-fill { background: linear-gradient(90deg, #8fd0f5, #3f9fdc); }
+.water-actions { display: flex; justify-content: flex-end; gap: 8px; width: 100%; }
+.water-numwrap { display: flex; flex-direction: column; align-items: flex-end; }
+.water-numline { display: flex; align-items: center; gap: 8px; }
+.water-num { width: 92px; text-align: right; }
+
+/* prayer */
+.prayer-row { display: grid; grid-template-columns: minmax(0, 1fr) 56px 58px 74px 48px; align-items: center; gap: 12px; }
+.prayer-head { min-height: 0; padding-top: 8px; padding-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.prayer-time { font-weight: 640; font-variant-numeric: tabular-nums; }
+.prayer-field { text-align: center; font-variant-numeric: tabular-nums; }
+.row[hidden] { display: none; }

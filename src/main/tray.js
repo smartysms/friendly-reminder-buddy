@@ -2,6 +2,7 @@
 import { Tray, Menu, nativeImage, app } from 'electron';
 import path from 'node:path';
 import { isMac } from './platform.js';
+import { waterText } from '../shared/water.js';
 
 let tray = null;
 
@@ -36,6 +37,7 @@ export function createTray({ iconDir, engine, openSettings, quit }) {
       { label: 'Remind me now', submenu: reminders.length
         ? reminders.map((r) => ({ label: r.title, click: () => engine.testReminder(r.id) }))
         : [{ label: 'No reminders are switched on', enabled: false }] },
+      ...(st.water ? [{ label: `I drank a glass of water (${waterText(st.water)})`, click: () => engine.addWater(1) }] : []),
       { label: 'Pause reminders', submenu: [
         { label: 'For 30 minutes', click: () => engine.pause(30) },
         { label: 'For 1 hour', click: () => engine.pause(60) },

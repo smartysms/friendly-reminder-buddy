@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export const PROP_NAMES = ['glass', 'toothbrush', 'towel', 'bottle', 'tube', 'capsule', 'tablet', 'bowl', 'spoon', 'dropper', 'moon', 'soap',
-  'sun', 'toothSad', 'plant', 'cactus', 'eyeTired', 'plateEmpty', 'clock', 'knot', 'cloudGrey', 'germ'];
+  'sun', 'toothSad', 'plant', 'cactus', 'eyeTired', 'plateEmpty', 'clock', 'knot', 'cloudGrey', 'germ', 'cream',
+  'stream', 'droplets', 'bubbles', 'foam', 'papertowel'];
 
 const C = {
   cream: 0xf1e6d6, white: 0xfffaf3, plum: 0x3a2a34, coral: 0xee6742, coralSoft: 0xf7a98f, leaf: 0x86c96f, leafDeep: 0x5fa456,
@@ -397,6 +398,19 @@ function bottle(k) {
   } });
 }
 
+/** Lotion itself, radius 1: a soft peaked dollop, or with variant 'smear' a flat stroke of it. */
+function cream(k, o) {
+  const skin = k.glossy(0xfffaf0, { roughness: 0.22, clearcoat: 1, emissive: 0xfff0d8, emissiveIntensity: 0.24 });
+  const ball = (r) => k.mesh(sphere(r, 16, 12), skin, k.root, false);
+  if (o.variant === 'smear') ball(1).scale.set(1, 1, 0.45);
+  else {
+    ball(1).scale.set(1, 0.72, 0.9);
+    const mid = ball(0.64); mid.position.set(0.08, 0.55, 0); mid.scale.y = 0.8;
+    ball(0.3).position.set(-0.1, 1.02, 0);
+  }
+  return k.finish({ length: 2, tip: [0, 1, 0] });
+}
+
 function tube(k) {
   const tex = canvasTexture(k, 352, 256, (g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, '#ffd966'); grad.addColorStop(1, '#ffbe3b');
@@ -713,6 +727,231 @@ function soap(k) {
   return k.finish({ length: 1.05, level: 0.5, tip: [0, 0.21, 0],
     setLevel(v) { level = v; foam.set(v); place(0); },
     update(_dt, t) { foam.wobble(t); place(t); } });
+}
+
+// ---- washing hands -------------------------------------------------------------------------------
+// Water, foam, bubbles and the paper towel. All but the foam are placed in world units: their group stays at the
+// origin and whoever uses them says every frame where they come from.
+
+const _p = new THREE.Vector3(); const _q = new THREE.Quaternion(); const _s = new THREE.Vector3(); const _m4 = new THREE.Matrix4();
+const _t1 = new THREE.Vector3(); const _n1 = new THREE.Vector3(); const _b1 = new THREE.Vector3(); const _up = new THREE.Vector3(0, 1, 0);
+
+function instances(k, geo, mat, n, shadow = false) {
+  const mesh = k.own(new THREE.InstancedMesh(k.own(geo), k.own(mat), n));
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.castShadow = shadow; mesh.count = 0;
+  k.root.add(mesh);
+  return mesh;
+}
+
+/** Things that are given off at a steady rate from places that move. `emit` is asked for again every frame. */
+function emitter(max, born) {
+  const parts = []; const slots = new Map();
+  return {
+    parts,
+    emit(slot, at, rate, o = {}) {
+      let s = slots.get(slot);
+      if (!s) slots.set(slot, s = { at: new THREE.Vector3(), due: Math.random() });
+      s.at.copy(at); s.rate = rate; s.o = o; s.on = true;
+    },
+    step(dt) {
+      for (const s of slots.values()) {
+        if (s.on) for (s.due += dt * s.rate; s.due >= 1; s.due -= 1) if (parts.length < max) parts.push(born(s.at, s.o));
+        s.on = false;
+      }
+    }
+  };
+}
+const spread = (w) => (Math.random() - 0.5) * 2 * w;
+
+/** Water that comes out of the air: a hovering blob, and a stream from it that falls in a curve. See userData.pour. */
+function stream(k) {
+  const RINGS = 34; const SEG = 12;
+  const water = () => rimAlpha(k.own(new THREE.MeshPhysicalMaterial({ color: 0x7cc8ff, emissive: 0x2f8fe0, emissiveIntensity: 0.28, roughness: 0.04, transparent: true, opacity: 0.42,
+    depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.5 })), 0.5, 1.7);
+  const geo = new THREE.BufferGeometry(); const pos = new Float32Array((RINGS + 1) * (SEG + 1) * 3); const uv = []; const idx = [];
+  for (let i = 0; i <= RINGS; i++) for (let j = 0; j <= SEG; j++) {
+    uv.push(j / SEG, i / RINGS);
+    if (i < RINGS && j < SEG) { const a = i * (SEG + 1) + j; idx.push(a, a + 1, a + SEG + 1, a + 1, a + SEG + 2, a + SEG + 1); }
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length), 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+  const tube = k.mesh(geo, water(), k.root, false); tube.frustumCulled = false; tube.renderOrder = 3;
+  // light running down the water
+  const map = canvasTexture(k, 128, 128, (g, w, h) => {
+    const r = rng(5); g.clearRect(0, 0, w, h);
+    for (let i = 0; i < 15; i++) {
+      const x = r() * w; const y = r() * h; const l = 24 + r() * 52; const a = 0.35 + r() * 0.6;
+      for (const dy of [0, -h]) { const gr = g.createLinearGradient(0, y + dy, 0, y + dy + l); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.beginPath(); g.ellipse(x, y + dy + l / 2, 2 + r() * 3, l / 2, 0, 0, TAU); g.fill(); }
+    }
+  });
+  map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(1, 1.4);
+  const glints = k.mesh(geo, new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0.6, depthWrite: false, toneMapped: false }), k.root, false);
+  glints.frustumCulled = false; glints.renderOrder = 4;
+  const blobGeo = sphere(1, 24, 18); const rest = blobGeo.attributes.position.array.slice();
+  const blob = k.mesh(blobGeo, water(), k.root, false); blob.renderOrder = 4;
+  const shine = k.mesh(sphere(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false }), blob, false);
+  shine.scale.set(0.2, 0.13, 0.08); shine.position.set(-0.36, 0.42, 0.82); shine.renderOrder = 5;
+  const S = { from: new THREE.Vector3(), to: new THREE.Vector3(), r: 0, head: 0, tail: 0, thin: 0.72, blob: 0, bend: 2 };
+  let time = 0;
+  const at = (s, out) => { out.lerpVectors(S.from, S.to, s); out.y = lerp(S.from.y, S.to.y, s ** S.bend); return out; };
+  const shape = () => {
+    tube.visible = glints.visible = S.head - S.tail > 0.02 && S.r > 1e-5;
+    if (tube.visible) {
+      const nor = geo.attributes.normal.array;
+      for (let i = 0; i <= RINGS; i++) {
+        const u = i / RINGS; const s = lerp(S.tail, S.head, u);
+        at(s, _p); at(s + 0.02, _t1).sub(_p).normalize();
+        _n1.set(_t1.y, -_t1.x, 0).normalize(); if (_n1.lengthSq() < 0.5) _n1.set(1, 0, 0);
+        _b1.crossVectors(_t1, _n1);
+        const end = Math.sqrt(Math.max(0, 1 - Math.abs(u * 2 - 1) ** 14));
+        const r = S.r * lerp(1, S.thin, s) * end * (1 + 0.1 * Math.sin(s * 13 - time * 17) + 0.06 * Math.sin(s * 29 - time * 27));
+        for (let j = 0; j <= SEG; j++) {
+          const a = (j / SEG) * TAU; const w = r * (1 + 0.1 * Math.sin(a * 3 + s * 9 - time * 6)); const c = Math.cos(a); const d = Math.sin(a); const o = (i * (SEG + 1) + j) * 3;
+          const nx = _n1.x * c + _b1.x * d; const ny = _n1.y * c + _b1.y * d; const nz = _n1.z * c + _b1.z * d;
+          pos[o] = _p.x + nx * w; pos[o + 1] = _p.y + ny * w; pos[o + 2] = _p.z + nz * w; nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = nz;
+        }
+      }
+      geo.attributes.position.needsUpdate = true; geo.attributes.normal.needsUpdate = true;
+    }
+    blob.visible = S.blob > 0.01;
+    if (blob.visible) {
+      const a = blobGeo.attributes.position.array;
+      for (let i = 0; i < a.length; i += 3) {
+        const x = rest[i]; const y = rest[i + 1]; const z = rest[i + 2];
+        const w = 1 + 0.07 * Math.sin(x * 3 + time * 5.1) + 0.07 * Math.sin(y * 3.6 - time * 4.3) + 0.05 * Math.sin(z * 4 + time * 6.2);
+        a[i] = x * w; a[i + 1] = y * w; a[i + 2] = z * w;
+      }
+      blobGeo.attributes.position.needsUpdate = true; blobGeo.computeVertexNormals();
+      blob.position.copy(S.from); blob.position.y += S.r * 0.3; blob.scale.setScalar(S.blob);
+    }
+  };
+  const root = k.finish({ length: 1, tip: [0, 0, 0], update(dt) { time += dt; map.offset.y += dt * 2.1; shape(); } });
+  /** from, to: world points; r: radius; head, tail 0..1: how much of the way is filled; blob: radius of the hovering water. */
+  root.userData.pour = (o) => { S.from.copy(o.from); S.to.copy(o.to); for (const key of ['r', 'head', 'tail', 'thin', 'blob', 'bend']) if (key in o) S[key] = o[key]; };
+  return root;
+}
+
+/** Drops that fly, fall and are gone at the ground. emit(slot, at, perSecond, { size, vx, up, foam }), foam 0..1: how many are flecks of it. */
+function droplets(k) {
+  const MAX = 110; const G = 2.6;
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0x4a90c8, emissiveIntensity: 0.25, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.86, envMapIntensity: 1.6 });
+  const mesh = instances(k, sphere(1, 9, 7), mat, MAX);
+  mesh.setColorAt(0, new THREE.Color());                                // from the start, so the shader is made only once
+  const blue = new THREE.Color(0x8fd2ff); const white = new THREE.Color(0xffffff);
+  const e = emitter(MAX, (at, o) => ({ p: at.clone().add(_p.set(spread(o.wide || 0), spread((o.wide || 0) * 0.3), spread((o.wide || 0) * 0.6))),
+    v: new THREE.Vector3(spread(o.vx || 0.1), (o.up || 0) * (0.5 + Math.random() * 0.8), spread((o.vx || 0.1) * 0.6)), r: (o.size || 0.01) * (0.55 + Math.random() * 0.75), foam: Math.random() < (o.foam || 0), t: 0 }));
+  const root = k.finish({ length: 1, update(dt) {
+    e.step(dt);
+    let n = 0;
+    for (let i = e.parts.length - 1; i >= 0; i--) {
+      const d = e.parts[i]; d.t += dt; d.v.y -= G * (d.foam ? 0.35 : 1) * dt; d.p.addScaledVector(d.v, dt);
+      if (d.p.y < 0.004 || d.t > 2.4) e.parts.splice(i, 1);
+    }
+    for (const d of e.parts) {
+      const speed = d.v.length(); const long = d.foam ? 1 : 1 + Math.min(1.3, speed * 0.75);
+      _q.setFromUnitVectors(_up, _t1.copy(d.v).multiplyScalar(-1 / Math.max(speed, 1e-5)));
+      const r = d.r * Math.min(1, d.t / 0.06) * clamp01(d.p.y / 0.05) * (d.foam ? 1.25 : 1);
+      mesh.setMatrixAt(n, _m4.compose(d.p, _q, _s.set(r, r * long, r))); mesh.setColorAt(n, d.foam ? white : blue); n += 1;
+    }
+    mesh.count = n; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  } });
+  root.userData.emit = e.emit;
+  return root;
+}
+
+/** Soap bubbles that swell where they are made, drift up and burst. emit(slot, at, perSecond, { size, wide, rise }). */
+function bubbles(k) {
+  const MAX = 26;
+  const film = rimAlpha(new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xa9d2ff, emissiveIntensity: 0.55, roughness: 0.03, transparent: true, opacity: 0.1, depthWrite: false, clearcoat: 1,
+    iridescence: 1, iridescenceIOR: 1.3, envMapIntensity: 1.8 }), 0.85, 2.4);
+  const mesh = instances(k, sphere(1, 18, 14), film, MAX); mesh.renderOrder = 6;
+  const e = emitter(MAX, (at, o) => ({ x: at.x + spread(o.wide || 0), y: at.y + spread((o.wide || 0) * 0.4), z: at.z + Math.random() * (o.wide || 0) * 0.5, r: o.size * (0.4 + Math.random() ** 2 * 1.1),
+    life: 1.1 + Math.random() * 1.3, rise: (o.rise || 0.2) * (0.6 + Math.random() * 0.7), drift: spread((o.rise || 0.2) * 0.45), ph: Math.random() * TAU, t: 0 }));
+  const root = k.finish({ length: 1, update(dt) {
+    e.step(dt);
+    let n = 0;
+    for (let i = e.parts.length - 1; i >= 0; i--) { const b = e.parts[i]; b.t += dt; if (b.t > b.life) e.parts.splice(i, 1); }
+    for (const b of e.parts) {
+      const grow = 1 - (1 - clamp01(b.t / 0.35)) ** 3; const burst = smooth(b.life - 0.07, b.life, b.t);
+      const r = b.r * grow * (1 + 0.35 * burst) * (burst > 0.8 ? 0.01 : 1); const wob = 0.05 * Math.sin(b.t * 7 + b.ph);
+      _p.set(b.x + b.drift * b.t + b.r * 0.7 * Math.sin(b.t * 2.2 + b.ph), b.y + b.rise * b.t * smooth(-0.1, 0.5, b.t), b.z);
+      mesh.setMatrixAt(n, _m4.compose(_p, _q.identity(), _s.set(r * (1 + wob), r * (1 - wob), r))); n += 1;
+    }
+    mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
+  } });
+  root.userData.emit = e.emit;
+  return root;
+}
+
+/** Lather around a hand of radius 1, longer along y. Level 0..1: it builds up blob by blob. */
+function foam(k) {
+  const N = 58; const r = rng(23);
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xdcebff, emissiveIntensity: 0.3, roughness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.5, sheen: 0.5, sheenColor: new THREE.Color(0xd8efff) });
+  const mesh = instances(k, sphere(1, 12, 9), mat, N, true);
+  const blobs = Array.from({ length: N }, (_, i) => {
+    const y = 1 - (2 * (i + 0.5)) / N; const a = i * 2.39996; const w = Math.sqrt(1 - y * y); const big = r();
+    // lather: broad mounds that run into each other, with a few small ones riding on top
+    return { x: Math.cos(a) * w, y: y * 1.08, z: Math.sin(a) * w, r: i % 4 ? 0.34 + 0.2 * big : 0.15 + 0.09 * big, th: r() * 0.68, ph: r() * TAU, out: i % 4 ? 0.74 + r() * 0.12 : 1.1 };
+  });
+  let level = 0;
+  const place = (t) => {
+    let n = 0;
+    for (const b of blobs) {
+      const s = b.r * smooth(b.th, b.th + 0.3, level) * (0.75 + 0.35 * level) * (1 + 0.07 * Math.sin(t * 4.6 + b.ph));
+      if (s < 0.02) continue;
+      const slide = Math.sin(t * 1.7 + b.ph) * 0.03;
+      mesh.setMatrixAt(n, _m4.compose(_p.set(b.x * b.out, b.y * b.out + slide, b.z * b.out), _q.setFromUnitVectors(_up, _t1.set(b.x, b.y, b.z).normalize()), _s.set(s * 1.12, s * 0.86, s * 1.12))); n += 1;
+    }
+    mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
+  };
+  return k.finish({ length: 2, tip: [0, 1, 0], setLevel(v) { level = v; }, update(_dt, t) { place(t); } });
+}
+
+/**
+ * A fresh paper towel, in hand radii, middle at the origin. settle(0) floats flat and flutters, settle(1) hangs over
+ * a hand; `pull` -1..1 drags the hanging part sideways, as when it is rubbed.
+ */
+function papertowel(k) {
+  const NX = 26; const NZ = 30; const W = 2.35; const L = 3.1; const R = 1.32; const TURN = 1.42;
+  const geo = new THREE.PlaneGeometry(1, 1, NX, NZ); const pos = geo.attributes.position;
+  const quilt = canvasTexture(k, 128, 128, (g, w, h) => {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      const x = (i + (j % 2 ? 0.5 : 0)) * 32 + 8; const y = j * 32 + 16; const gr = g.createRadialGradient(x, y, 1, x, y, 13);
+      gr.addColorStop(0, '#fff'); gr.addColorStop(0.7, '#a0a0a0'); gr.addColorStop(1, 'rgba(128,128,128,0)'); g.fillStyle = gr; g.fillRect(x - 14, y - 14, 28, 28);
+    }
+  });
+  quilt.wrapS = quilt.wrapT = THREE.RepeatWrapping; quilt.repeat.set(5, 6.5);
+  // a pale blue print along the edges, so it stands out from a white character
+  const print = canvasTexture(k, 512, 640, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#8cc4f2'; g.lineWidth = 16; g.strokeRect(30, 30, w - 60, h - 60); g.lineWidth = 5; g.strokeRect(54, 54, w - 108, h - 108);
+    g.fillStyle = '#c3e1f8';
+    for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) { const cx = 112 + x * 72; const cy = 104 + y * 72; g.beginPath(); g.moveTo(cx, cy - 13); g.bezierCurveTo(cx + 12, cy, cx + 9, cy + 12, cx, cy + 12); g.bezierCurveTo(cx - 9, cy + 12, cx - 12, cy, cx, cy - 13); g.fill(); }
+  });
+  k.mesh(geo, k.matte(0xffffff, { map: print, side: THREE.DoubleSide, roughness: 0.95, bumpMap: quilt, bumpScale: 1.6, emissive: 0xfff4e6, emissiveIntensity: 0.08 })).frustumCulled = false;
+  const S = { settle: 0, pull: 0, press: 0 };
+  const root = k.finish({ length: L * 2, tip: [0, 0, 0], update(_dt, t) {
+    for (let j = 0, i = 0; j <= NZ; j++) for (let c = 0; c <= NX; c++, i++) {
+      const u = (c / NX) * 2 - 1; const v = 1 - (j / NZ) * 2;                                  // v > 0 hangs on the far side
+      const a = Math.abs(v) * L; const side = v > 0 ? -1 : 1; const bow = R * TURN; const h = Math.max(0, a - bow * 0.6) / (L - bow * 0.6);
+      let y; let z;
+      if (a < bow) { const q = a / R; z = side * R * Math.sin(q); y = R * (Math.cos(q) - 1); } else { z = side * (R * Math.sin(TURN) + (a - bow) * Math.cos(TURN)); y = R * (Math.cos(TURN) - 1) - (a - bow) * Math.sin(TURN); }
+      // folds deepen toward the hem, and the cloth gathers a little there
+      const fold = Math.sin(u * 5.2 + side * 0.9) * 0.2 + Math.sin(u * 9.1 + 1.3 + side) * 0.08 + Math.sin(t * 2.4 + u * 3) * 0.04;
+      z += side * h * fold * 1.25; y += h * 0.1 * Math.sin(u * 4 + side);
+      let x = u * W * (1 - 0.17 * h) * (1 - 0.1 * S.press) + S.pull * (0.25 + h) * 0.42;
+      x += 0.06 * Math.sin(v * 7) * h;
+      // the droop of the two corners past the hand
+      y -= 0.42 * Math.max(0, Math.abs(u) - 0.42) ** 2 * 3 * (1 - h);
+      const fy = 0.2 * Math.sin(v * 3.1 + t * 4.6) + 0.16 * Math.sin(u * 3.4 - t * 3.7); const m = S.settle;
+      pos.setXYZ(i, lerp(u * W, x, m), lerp(fy, y, m), lerp(-v * L * 0.9, z, m));
+    }
+    pos.needsUpdate = true; geo.computeVertexNormals();
+  } });
+  root.userData.drape = (settle, pull = 0, press = 0) => { S.settle = clamp01(settle); S.pull = pull; S.press = press; };
+  return root;
 }
 
 // ---- consequence cartoons ----------------------------------------------------------------------
@@ -1161,7 +1400,7 @@ function germ(k) {
 // ---- registry ----------------------------------------------------------------------------------
 
 const BUILD = { glass, toothbrush, towel, bottle, tube, capsule, tablet, bowl, spoon, dropper, moon, soap,
-  sun, toothSad, plant, cactus, eyeTired, plateEmpty, clock, knot, cloudGrey, germ };
+  sun, toothSad, plant, cactus, eyeTired, plateEmpty, clock, knot, cloudGrey, germ, cream, stream, droplets, bubbles, foam, papertowel };
 
 function placeholder(name) {
   const k = new Kit(name);

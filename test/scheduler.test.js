@@ -86,11 +86,11 @@ test('defaults: reminders and settings match the specification', () => {
   assert.equal(byId.eyes.intervalMin, 20);
   assert.equal(byId.eyes.awayPolicy, 'reset');
   assert.equal(byId.eyes.breakSec, 20);
-  assert.equal(byId.water.intervalMin, 60);
+  assert.equal(byId.water.intervalMin, 100);
   assert.equal(byId.water.awayPolicy, 'keep');
   assert.equal(byId.stretch.intervalMin, 50);
   assert.equal(byId.stretch.awayPolicy, 'reset');
-  assert.equal(byId.stretch.breakSec, 30);
+  assert.equal(byId.stretch.breakSec, 60);
   assert.equal(byId.face.intervalMin, 180);
   assert.equal(byId.face.awayPolicy, 'keep');
   assert.equal(byId.meals.type, 'fixed');
@@ -187,8 +187,11 @@ test('2: a configurable gap is honoured', () => {
 // 3. Blocked by fullscreen for an hour.
 // ---------------------------------------------------------------------------
 
+/** The defaults with water once an hour. */
+const hourlyWater = () => defaultReminders().map((r) => (r.id === 'water' ? { ...r, intervalMin: 60 } : r));
+
 test('3: after an hour of fullscreen each reminder visits exactly once, spaced by the gap', () => {
-  const s = make(defaultReminders());
+  const s = make(hourlyWater());
   const holdsWhileBlocked = new Set();
   const shows = sim(s, T0, T0 + 79 * MIN + 55 * SEC, {
     blocked: (t) => t < T0 + 60 * MIN,
@@ -207,7 +210,7 @@ test('3: after an hour of fullscreen each reminder visits exactly once, spaced b
 // ---------------------------------------------------------------------------
 
 test('4: away resets eyes, keeps water, and nothing shows while away', () => {
-  const s = make(defaultReminders());
+  const s = make(hourlyWater());
   const idleFrom = T0 + 14 * MIN;   // hands off the keyboard at 09:14
   const back = T0 + 30 * MIN;       // back at 09:30
   const awayTicks = [];
@@ -845,7 +848,7 @@ test('14: sanitizeState builds a valid state from anything', () => {
     assert.equal(st.schemaVersion, SCHEMA_VERSION);
     assert.deepEqual(Object.keys(st.reminders), ['eyes', 'water', 'stretch', 'face', 'meals']);
     assert.equal(st.reminders.eyes.nextDue, T0 + 20 * MIN);
-    assert.equal(st.reminders.water.nextDue, T0 + 60 * MIN);
+    assert.equal(st.reminders.water.nextDue, T0 + 100 * MIN);
     assert.equal(local(st.reminders.meals.nextDue), '2026-06-10 13:00:00');
     for (const e of Object.values(st.reminders)) assert.equal(e.refusals, 0);
     assert.deepEqual(
@@ -878,7 +881,7 @@ test('14: bad fields are repaired one by one, good ones are kept', () => {
   };
   const st = sanitizeState(raw, defaultReminders(), T0);
   assert.deepEqual(st.reminders.eyes, { nextDue: T0 + 20 * MIN, refusals: 6, lastYesAt: null });
-  assert.deepEqual(st.reminders.water, { nextDue: T0 + 60 * MIN, refusals: 0, lastYesAt: null });
+  assert.deepEqual(st.reminders.water, { nextDue: T0 + 100 * MIN, refusals: 0, lastYesAt: null });
   assert.deepEqual(st.reminders.stretch, { nextDue: T0 + 7 * MIN, refusals: 2, lastYesAt: null });
   assert.deepEqual(st.reminders.face, { nextDue: T0 + 180 * MIN, refusals: 1, lastYesAt: null });
   assert.equal('ghost' in st.reminders, false);
@@ -1011,10 +1014,11 @@ test('status lists every reminder with its next time', () => {
   const st = s.status(T0);
   assert.deepEqual(Object.keys(st).sort(), [
     'activeReminderId', 'activeStay', 'away', 'badges', 'bestCombo', 'bestStreak', 'combo', 'dnd', 'items',
-    'maxLevel', 'milestones', 'nextMilestone', 'paused', 'pausedUntil', 'points', 'streak', 'today', 'totalYes',
+    'maxLevel', 'milestones', 'nextMilestone', 'paused', 'pausedUntil', 'points', 'streak', 'today', 'totalYes', 'water',
   ]);
+  assert.equal(st.water, null);          // no water profile in these settings: nothing is counted
   assert.deepEqual(st.items.map((i) => [i.id, (i.nextDue - T0) / MIN, i.refusals, i.enabled]), [
-    ['eyes', 20, 0, true], ['water', 60, 0, true], ['stretch', 50, 0, true],
+    ['eyes', 20, 0, true], ['water', 100, 0, true], ['stretch', 50, 0, true],
     ['face', 180, 0, true], ['meals', 240, 0, true],
   ]);
   s.tick({ now: T0 + MIN, idleMs: 6 * MIN });

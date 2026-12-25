@@ -2,6 +2,8 @@
 // cheers, streak celebrations and the relieved moment. It only talks to the CharacterBase
 // interface, the stage, the effects and the sound, so every character plays the same story.
 import * as THREE from 'three';
+import { ANGER_SOUNDS, SAD_SOUND, NUDGES, HISSES } from '../overlay/soundbank.js';
+import { syllables } from '../overlay/voices.js';
 
 /** One-shot body action per anger level (index 0 is calm). */
 export const ANGER_ACTION = ['', 'pout', 'sulk', 'tap', 'stomp', 'rage', 'tantrum'];
@@ -29,6 +31,14 @@ export class Performer {
     return new THREE.Vector3((this.side() === 'left' ? -1 : 1) * r * 0.82 * k, 0.02 - (k - 1) * 0.2, 0.3);
   }
   shake(hard) { if (this.bubble) this.bubble.shake(hard); }
+
+  /** Plays an action and what the character says with it; the words follow the clock of the action. */
+  perform(action, voices = []) {
+    this.sound.hush();
+    const done = this.ch.act(action);
+    if (voices.length) this.ch.speak(voices);
+    return done;
+  }
 
   /** Ends everything that belongs to anger: glow, closeness, the storm cloud. */
   calm() {
@@ -59,7 +69,6 @@ export class Performer {
     const on = this.fxOn(mood);
     ch.setMood(mood);
     this.stage.setMood(mood);
-    this.sound.grumble(level);
     this.onEdge(level >= 5 ? level : 0);
     this.onZoom(level === 6 ? 1.2 : level === 5 ? 1.12 : 1);
     if (level === 3) {
@@ -75,38 +84,39 @@ export class Performer {
       if (on) { this.storm(stay); fx.angerMark(this.top(), { duration: 3.4, scale: r * 3.9, offset: this.markOffset(1.15) }); }
       this.shake(true);
     }
-    await ch.act(ANGER_ACTION[level]);
+    await this.perform(ANGER_ACTION[level], ANGER_SOUNDS[level]);
     await this.seq.wait(0.45);
   }
 
-  /** A varied little reaction while waiting at the top level. Later ones are quiet. */
+  /** A varied little reaction while waiting at the top level. With `quiet` it moves without a word. */
   async maxIdle(i, { quiet = false } = {}) {
     const ch = this.ch;
     const name = MAX_IDLE[i % MAX_IDLE.length];
     this.run = (this.run || 0) + 1;
     ch.setMood('angry6');
     this.stage.setMood('angry6');
-    if (!quiet) this.sound.grumble(name === 'stomp' || name === 'rage' ? 4 : 2);
     if ((name === 'glare' || name === 'point') && this.fxOn('angry6')) {
       this.effects.angerMark(this.top(), { duration: 1.8, scale: (ch.headRadius || 0.3) * 3.2, offset: this.markOffset(1) });
     }
-    await ch.act(name);
+    await this.perform(name, quiet ? [] : NUDGES[i % NUDGES.length]);
   }
 
-  /** The reward. A streak milestone gets the long celebration. */
-  async cheer({ milestone = 0 } = {}) {
+  /** The reward, in the sound of the activity it was for. A streak milestone gets the long celebration. */
+  async cheer({ milestone = 0, activity = null } = {}) {
     const ch = this.ch;
     const run = this.run = (this.run || 0) + 1;
     this.calm();
     ch.setMood('happy');
     this.stage.setMood('happy');
-    this.sound.reward();
+    if (activity) this.sound.yes(activity.id);
+    if (!activity || (milestone && !activity.gentle)) this.sound.reward(activity ? 0.9 : 0);
+    const yay = syllables(this.sound.profile.hello, { at: 0.3, gain: 0.1, base: 345 });
     const v = ch.topPosition(new THREE.Vector3());
     this.effects.hearts(v, milestone ? 7 : 4);
     if (milestone) {
       this.effects.confetti(v, { count: 150, power: 1.2 });
-      await ch.act('celebrate');
-    } else await ch.act('cheer');
+      await this.perform('celebrate', yay);
+    } else await this.perform('cheer', yay);
     if (run === this.run) ch.setMood('content');       // unless another reaction has started meanwhile
   }
 
@@ -120,19 +130,15 @@ export class Performer {
     this.calm();
     const r = ch.headRadius || 0.3;
     const cool = (to) => () => { if (run !== this.run) return; const m = `angry${to}`; ch.setMood(m); this.stage.setMood(m); };
-    const hiss = (k) => () => {
-      if (run !== this.run) return;
-      this.sound.sizzle(k);
-      fx.vapour((out) => ch.headPosition(out), r * 1.05, { seconds: 0.9 + 0.7 * k, amount: k });
+    const vapour = (k) => () => {
+      if (run === this.run) fx.vapour((out) => ch.headPosition(out), r * 1.05, { seconds: 0.9 + 0.7 * k, amount: k });
     };
     cool(level)();
-    const offs = [
-      this.seq.after(1.15, hiss(1)), this.seq.after(1.35, cool(Math.max(3, level - 2))),
-      this.seq.after(1.95, hiss(0.6)), this.seq.after(2.1, cool(2)),
-      this.seq.after(2.75, hiss(0.35)), this.seq.after(2.85, cool(1))
-    ];
-    await activity.perform({ id: 'quench' });
-    for (const off of offs) off();
+    this.sound.hush();
+    // on the clock of the drinking itself, like its gulps and hisses (soundbank.js)
+    const colours = [Math.max(3, level - 2), 2, 1];
+    const marks = HISSES.flatMap(([at, k], i) => [[at, vapour(k)], [at + 0.15, cool(colours[i])]]);
+    await activity.perform({ id: 'quench' }, { marks });
   }
 
   /** Yes after refusals: the storm clears and the character breathes out before it cheers. */
@@ -142,14 +148,14 @@ export class Performer {
     this.calm();
     ch.setMood('relief');
     this.stage.setMood('relief');
-    await ch.act('relief');
+    await this.perform('relief');
   }
 
   async snooze() {
     const ch = this.ch;
     this.run = (this.run || 0) + 1;
     ch.setMood('neutral');
-    await ch.act('nod');
+    await this.perform('nod');
   }
 
   async sad() {
@@ -158,6 +164,6 @@ export class Performer {
     ch.setMood('sad');
     this.stage.setMood('sad');
     if (this.fxOn('sad')) this.effects.tear((out) => ch.headPosition(out), new THREE.Vector3((ch.headRadius || 0.3) * 0.33, -0.02, 0.32));
-    await ch.act('sigh');
+    await this.perform('sigh', SAD_SOUND);
   }
 }

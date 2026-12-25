@@ -19,7 +19,8 @@
     "icons": "electron scripts/make-icons.mjs",
     "credits": "node scripts/make-credits.mjs",
     "dist:dir": "node scripts/build.mjs --minify && node scripts/smoke.mjs && node scripts/make-credits.mjs && electron-builder --win dir",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "sounds": "electron scripts/check-sounds.mjs"
   },
   "build": {
     "appId": "app.reminderbuddy.desktop",
@@ -76,6 +77,7 @@
     ]
   },
   "dependencies": {
+    "adhan": "4.4.6",
     "koffi": "^3.5.1"
   },
   "devDependencies": {

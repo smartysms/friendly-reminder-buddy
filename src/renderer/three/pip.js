@@ -380,6 +380,7 @@ export class Pip extends CharacterBase {
   // ---- activities ----------------------------------------------------------------------------
 
   get activityTier() { return 'hands'; }
+  get poseTier() { return 'body'; }
 
   anchors(out = {}) {
     super.anchors(out);
@@ -413,6 +414,12 @@ export class Pip extends CharacterBase {
   handPosition(side, out = new THREE.Vector3()) {
     const arm = this.arms[side === 'l' ? 'L' : 'R'];
     return arm.elbow.localToWorld(out.set(0, -ARM_B * arm.stretch, 0));
+  }
+
+  handPoints(side, palm, elbow) {
+    this.handPosition(side, palm);
+    this.arms[side === 'l' ? 'L' : 'R'].elbow.getWorldPosition(elbow);
+    return 0.061 * this.scale;                          // the mitt
   }
 
   setArmStretch(arm, s) {
@@ -466,6 +473,10 @@ export class Pip extends CharacterBase {
   // ---- per-frame --------------------------------------------------------------------------
 
   fire(action, key, atTime, event, payload) {
+    if (atTime - action.t <= this.horizon && !action.fired.has(`cue-${key}`)) {
+      action.fired.add(`cue-${key}`);
+      this.cue(event, payload, atTime - action.t);
+    }
     if (action.t >= atTime && !action.fired.has(key)) {
       action.fired.add(key);
       this.events.emit(event, payload);
@@ -477,6 +488,7 @@ export class Pip extends CharacterBase {
   update(dt) {
     super.update(dt);
     dt = Math.min(dt, 0.05);
+    this.setHorizon(dt);
     const t = this.time;
     const rm = this.reducedMotion;
     const P = {
@@ -535,6 +547,7 @@ export class Pip extends CharacterBase {
     if (a) {
       a.t += dt;
       this.runAction(a, P, dt);
+      this.stepVoices(a, a.t >= a.d);
       if (a.t >= a.d && this.action === a) { this.action = null; a.resolve(); }
     }
 
@@ -545,6 +558,24 @@ export class Pip extends CharacterBase {
       P.lean += g.pitch || 0; P.roll += g.lean || 0; P.twist += g.yaw || 0;
       P.bodyY += (g.y || 0) * 0.9; P.squash += g.squash || 0;
       if (g.armsUp) { for (const k of ['l', 'r']) { P[`${k}Raise`] = lerp(P[`${k}Raise`], 158, g.armsUp); P[`${k}ElbowX`] = lerp(P[`${k}ElbowX`], 4, g.armsUp); P[`${k}ElbowZ`] = lerp(P[`${k}ElbowZ`], 0, g.armsUp); P[`${k}Swing`] = lerp(P[`${k}Swing`], 0, g.armsUp); } }
+      if (g.armsWide) for (const k of ['l', 'r']) {
+        P[`${k}Raise`] = lerp(P[`${k}Raise`], 134, g.armsWide); P[`${k}Swing`] = lerp(P[`${k}Swing`], 10, g.armsWide);
+        P[`${k}ElbowX`] = lerp(P[`${k}ElbowX`], 4, g.armsWide); P[`${k}ElbowZ`] = lerp(P[`${k}ElbowZ`], 0, g.armsWide);
+      }
+      if (g.shrug || g.shoulderBack) {
+        const up = g.shrug || 0; const back = g.shoulderBack || 0;
+        for (const k of ['l', 'r']) { P[`${k}Raise`] += 26 * up; P[`${k}Swing`] -= 38 * back; P[`${k}ElbowX`] += 22 * up; }
+        P.lean -= 3 * back; P.bodyY += 0.014 * up;
+      }
+      const hips = Math.max(g.handsHips || 0, g.handsBack || 0);
+      if (hips) for (const k of ['l', 'r']) {
+        P[`${k}Raise`] = lerp(P[`${k}Raise`], 40, hips); P[`${k}ElbowZ`] = lerp(P[`${k}ElbowZ`], -74, hips);
+        P[`${k}ElbowX`] = lerp(P[`${k}ElbowX`], 8, hips); P[`${k}Swing`] = lerp(P[`${k}Swing`], -6 - 34 * (g.handsBack || 0), hips);
+      }
+      if (g.lunge) {
+        const k = Math.abs(g.lunge); const [f, b] = g.lunge > 0 ? ['L', 'R'] : ['R', 'L'];
+        P[`foot${f}z`] += 0.12 * k; P[`foot${b}z`] -= 0.16 * k; P.bodyY -= 0.03 * k; P.lean += 4 * k;
+      }
       if (g.march) {
         const s = Math.sin(g.marchPhase || 0);
         P.footL += Math.max(0, s) * 0.075 * g.march; P.footR += Math.max(0, -s) * 0.075 * g.march;
@@ -640,7 +671,7 @@ export class Pip extends CharacterBase {
     const speed = this.walkSpeed * this.scale * (style === 'angry' ? 1.45 : style === 'sad' ? 0.66 : style === 'happy' ? 1.12 : 1);
     const liftH = style === 'angry' ? 0.075 : style === 'sad' ? 0.022 : style === 'happy' ? 0.06 : 0.045;
     if (!w.closing) {
-      this.advanceWalk(dt, speed);
+      const moved = this.advanceWalk(dt, speed);
       const s = w.s / this.scale;                     // rig units travelled
       const total = w.n * w.stride;
       const k = Math.min(w.n - 1, Math.floor(s / w.stride));
@@ -652,6 +683,9 @@ export class Pip extends CharacterBase {
       }
       const u = clamp((s - k * w.stride) / w.stride, 0, 1);
       const sw = w.swing;
+      // the swinging foot lands when the stride is used up: announce it at the speed of this moment
+      const landsIn = ((k + 1) * w.stride - s) / Math.max(1e-4, moved / this.scale / dt);
+      if (landsIn <= this.horizon && w.cued !== k) { w.cued = k; this.cue('footstep', { style, side: sw.side }, landsIn); }
       const e = ease.smoother(u);
       w.along[sw.side] = lerp(sw.from, sw.to, e);
       const lift = Math.sin(Math.PI * u) ** 0.85 * liftH;
@@ -684,6 +718,7 @@ export class Pip extends CharacterBase {
       // the trailing foot steps up beside the other one
       const c = w.closing;
       c.t += dt;
+      if (c.d - c.t <= this.horizon && !c.cued) { c.cued = true; this.cue('footstep', { style, side: c.side }, c.d - c.t); }
       const u = clamp(c.t / c.d, 0, 1);
       const total = w.n * w.stride;
       const f = this.feet[c.side];
@@ -949,13 +984,14 @@ export class Pip extends CharacterBase {
       const leg = this.legs[side]; const f = this.feet[side];
       const tuck = jump > 0.01 ? Math.min(0.035, jump * 0.35) : 0;
       const extra = side === 'L' ? P.footL : P.footR;
-      leg.foot.position.set(f.x, f.y + jump + tuck + extra, f.z);
+      const fz = f.z + (side === 'L' ? P.footLz : P.footRz);
+      leg.foot.position.set(f.x, f.y + jump + tuck + extra, fz);
       leg.foot.rotation.set(f.pitch + (jump > 0.01 ? 0.35 * Math.min(1, jump * 8) : 0), 0, 0);
       // hip socket in rig space
       hipL.set(leg.sx * 0.084, -0.012, 0.0);
       this.squashNode.localToWorld(hipL);
       this.rig.worldToLocal(hipL);
-      tmp.set(f.x, leg.foot.position.y + 0.07, f.z - 0.008);
+      tmp.set(f.x, leg.foot.position.y + 0.07, fz - 0.008);
       mid.copy(hipL).add(tmp).multiplyScalar(0.5);
       leg.leg.position.copy(mid);
       const dir = tmp.sub(hipL);

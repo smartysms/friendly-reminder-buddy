@@ -3,8 +3,11 @@
 // whoever is on stage: characters with arms reach for the prop (two-bone IK, clamped to what the arm
 // can do), the others get props that float to the same places while the body leans, bobs and squashes.
 import * as THREE from 'three';
-import { makeProp } from './props.js';
+import { makeProp, PROP_NAMES } from './props.js';
+import { blended, pump, rubPalms, stroke, admire, shine } from './lotion.js';
+import { cup, palms, backs, rubDry, suds, soapBar, pour, drip, towel, gleam, FALL } from './handwash.js';
 import { clamp, lerp, smoothstep, ease } from '../common/util.js';
+import { themeFor, GULPS, PILL_DRINK_AT, WASH } from '../overlay/soundbank.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const DOWN = new THREE.Vector3(0, -1, 0);
@@ -40,9 +43,9 @@ function drink(p, t, t0 = 0, side = p.main, key = 'glass') {
   p.place(glass, pos, aim, win(t, 0, 0.22, 2.8, 3.1), 1 - 0.75 * smoothstep(0.95, 1.95, t));
   const g = p.g;
   g.headX += -12 * sip; g.eyes = Math.max(g.eyes, sip); g.mouth = Math.max(g.mouth, 0.35 * sip);
-  g.squash += Math.sin(t * 10) * 0.012 * sip;
+  // each swallow shows: the body gives a little and the head bobs, just as the gulp is heard
+  for (const at of GULPS) { const k = bump(t, at - 0.02, 0.24); g.squash -= 0.045 * k; g.headX += 5 * k; g.y -= 0.006 * k; }
   g.mouth = Math.max(g.mouth, bump(t, 2.3, 0.55) * 0.75);                 // "aah"
-  p.once(`${key}-pop`, t, 0.05, () => p.sound && p.sound.pop());
   p.once(`${key}-aah`, t, 2.35, () => p.effects.sparkles(p.M(_a), 3));
 }
 
@@ -63,7 +66,7 @@ function pill(p, t, name) {
   const pos = p.hand(p.main, grip, win(t, 0, 0.3, 1.0, 1.35));
   p.place(item, pos, UP, win(t, 0, 0.2, 0.82, 0.95), 1, 0.8);
   p.g.mouth = Math.max(p.g.mouth, win(t, 0.5, 0.75, 0.9, 1.05) * 0.8);
-  drink(p, t, 1.05, p.off, 'glass');
+  drink(p, t, PILL_DRINK_AT, p.off, 'glass');
   const nod = bump(t, 4.0, 0.55);
   p.g.headX += 10 * nod; p.g.blush = Math.max(p.g.blush, win(t, 3.6, 3.9, 4.6, 4.8) * 0.6);
 }
@@ -84,7 +87,7 @@ function brush(p, t) {
   g.squash += Math.sin(t * 15) * 0.006 * go;
   for (const at of [1.2, 1.7, 2.2, 2.6]) p.once(`foam${at}`, t, at, () => p.puff(p.M(_a), 2, 0.05));
   g.mouth = Math.max(g.mouth, bump(t, 3.05, 0.5) * 0.9); g.blush = Math.max(g.blush, win(t, 3.0, 3.2, 3.7, 3.9));
-  p.once('ting', t, 3.1, () => { p.effects.sparkles(p.M(_a), 4); if (p.sound) p.sound.point(); });
+  p.once('ting', t, 3.1, () => { p.effects.sparkles(p.M(_a), 4); });
 }
 
 function washFace(p, t) {
@@ -105,29 +108,27 @@ function washFace(p, t) {
   const g = p.g;
   g.eyes = Math.max(g.eyes, win(t, 0.3, 0.5, 2.95, 3.15)); g.headX += 6 * splash + 3 * pat;
   g.blush = Math.max(g.blush, win(t, 3.1, 3.3, 3.8, 4.0)); g.mouth = Math.max(g.mouth, bump(t, 3.2, 0.5) * 0.6);
-  p.once('fresh', t, 3.25, () => { p.effects.sparkles(p.A.head, 6); if (p.sound) p.sound.point(); });
-}
-
-/** Both hands rub around a point in front of the chest. */
-function rubHands(p, t, k, speed = 11, y = 0.15) {
-  for (const s of [1, -1]) {
-    const tgt = p.C(0.22 * s + Math.cos(t * speed) * 0.2 * s, y + Math.sin(t * speed) * 0.25 * s, 1.5, _a);
-    p.hand(s > 0 ? p.main : p.off, tgt, k);
-  }
+  p.once('fresh', t, 3.25, () => { p.effects.sparkles(p.A.head, 6); });
 }
 
 function lotion(p, t) {
-  const bottle = p.prop('bottle', 'bottle');
-  const hold = win(t, 0.1, 0.5, 1.55, 1.85);
-  const press = Math.max(bump(t, 0.7, 0.35), bump(t, 1.15, 0.35));
-  const bpos = p.hand(p.off, p.C(-0.6, 0.0, 1.45, _a), hold);
-  p.place(bottle, bpos, UP, win(t, 0.05, 0.3, 1.6, 1.85), press);
-  const top = _b.copy(bpos).addScaledVector(UP, p.len(bottle) * (1.02 - press * 0.12)).addScaledVector(p.A.fwd, p.A.grip);
-  p.hand(p.main, top, hold);
-  const rub = win(t, 1.8, 2.1, 3.0, 3.3);
-  if (rub > 0.01) rubHands(p, t, rub);
-  p.g.headX += 8 * Math.max(hold, rub); p.g.blush = Math.max(p.g.blush, win(t, 3.0, 3.2, 3.6, 3.8));
-  p.once('soft', t, 3.05, () => { p.effects.sparkles(p.C(0, 0.3, 1.5, _a), 5); if (p.sound) p.sound.point(); });
+  const pumping = win(t, 0.02, 0.55, 1.5, 1.8);
+  const palms = win(t, 1.5, 1.8, 2.45, 2.75);
+  const offBack = win(t, 2.45, 2.75, 3.25, 3.55);
+  const mainBack = win(t, 3.25, 3.55, 4.05, 4.4);
+  const look = win(t, 4.05, 4.45, 4.8, 5.2);
+  const h = blended(p);
+  pump(p, h.reach, t, pumping);
+  rubPalms(p, h.reach, t, palms, 1 - 0.3 * smoothstep(1.9, 2.6, t));
+  stroke(p, h.reach, p.off, t, offBack, 1 - 0.8 * smoothstep(2.8, 3.4, t));
+  stroke(p, h.reach, p.main, t, mainBack, 1 - 0.8 * smoothstep(3.6, 4.2, t));
+  admire(p, h.reach, t, look);
+  h.apply();
+  const g = p.g;
+  g.headX += 9 * Math.max(pumping, palms, offBack, mainBack);
+  g.eyes = Math.max(g.eyes, win(t, 4.45, 4.6, 4.95, 5.15));
+  g.blush = Math.max(g.blush, look); g.mouth = Math.max(g.mouth, bump(t, 4.4, 0.6) * 0.5);
+  p.once('soft', t, 4.4, () => shine(p, 4));
 }
 
 function sunscreen(p, t) {
@@ -151,7 +152,7 @@ function sunscreen(p, t) {
   const g = p.g;
   g.eyes = Math.max(g.eyes, Math.max(bump(t, 1.2, 0.3), bump(t, 1.7, 0.3), bump(t, 2.2, 0.3), rub * 0.8));
   g.blush = Math.max(g.blush, win(t, 3.3, 3.5, 3.9, 4.1));
-  p.once('sun', t, 3.4, () => { p.effects.sparkles(p.A.head, 6); if (p.sound) p.sound.point(); });
+  p.once('sun', t, 3.4, () => { p.effects.sparkles(p.A.head, 6); });
 }
 
 function eyeDrops(p, t) {
@@ -212,7 +213,7 @@ function stretch(p, t) {
   g.lean += Math.sin((t - 1.0) * 2.6) * 9 * win(t, 1.0, 1.3, 2.5, 2.8);
   g.eyes = Math.max(g.eyes, up * 0.9);
   if (!p.A.hands) g.y += 0.03 * up;
-  p.once('ahh', t, 3.0, () => { p.effects.huff(p.M(_a), p.sm, true); if (p.sound) p.sound.huff(true); });
+  p.once('ahh', t, 3.0, () => { p.effects.huff(p.M(_a), p.sm, true); });
 }
 
 function posture(p, t) {
@@ -221,15 +222,18 @@ function posture(p, t) {
   const g = p.g;
   g.pitch += 11 * slump - 4 * tall; g.headX += 15 * slump - 5 * tall; g.squash += -0.07 * slump + 0.06 * tall; g.y += 0.012 * tall;
   g.eyes = Math.max(g.eyes, slump * 0.5); g.blush = Math.max(g.blush, tall * 0.5);
-  p.once('tall', t, 1.75, () => { p.effects.sparkles(p.A.head, 5); if (p.sound) p.sound.point(); });
+  p.once('tall', t, 1.75, () => { p.effects.sparkles(p.A.head, 5); });
 }
 
 function march(p, t) {
   const k = win(t, 0.1, 0.45, 2.8, 3.2);
   const g = p.g;
   g.march = k; g.marchPhase = t * 8.6; g.headZ += Math.sin(t * 8.6) * 3 * k; g.yaw += Math.sin(t * 4.3) * 5 * k;
-  const step = Math.floor((t * 8.6) / Math.PI);
-  if (k > 0.5 && step !== p.state.step) { p.state.step = step; if (p.sound) p.sound.footstep('normal'); }
+  // a foot comes down every half turn of the march
+  const ch = p.character; const lag = ch.footLag || 0;
+  const n = (p.state.step || 0) + 1;
+  const wait = (n * Math.PI) / 8.6 + lag - t;
+  if (wait <= ch.horizon) { p.state.step = n; if (k > 0.3 && !ch.reducedMotion) p.sounds({ name: 'footstep', style: 'normal', side: n % 2 ? 'L' : 'R', in: wait }); }
 }
 
 function breathe(p, t) {
@@ -242,19 +246,39 @@ function breathe(p, t) {
     p.hand(s > 0 ? p.main : p.off, tgt, Math.max(inn, out) * 0.9);
   }
   for (const at of [2.05, 2.5]) p.once(`puff${at}`, t, at, () => p.effects.huff(p.M(_a), p.sm, true));
-  p.once('ring', t, 2.0, () => { if (p.sound) p.sound.huff(true); });
 }
 
+/** Soap out of the air, foam, water out of the air, a paper towel, clean. Times are shared with the sounds. */
 function washHands(p, t) {
-  const soap = p.prop('soap', 'soap');
-  const rub = win(t, 0.3, 0.7, 2.5, 2.8);
-  rubHands(p, t, rub, 12, 0.05);
-  p.place(soap, p.C(0, 0.05, 1.5 + 0.2, _b), UP, win(t, 0.15, 0.4, 2.45, 2.7), smoothstep(0.6, 2.2, t), 0.9);
-  for (const at of [1.0, 1.5, 2.0]) p.once(`bub${at}`, t, at, () => p.puff(p.C(0, 0.3, 1.6, _a), 3, 0.06));
-  const flick = bump(t, 2.85, 0.45);
-  for (const s of [1, -1]) if (flick > 0.01) p.hand(s > 0 ? p.main : p.off, p.C(1.1 * s, -0.7, 1.0, _a), flick);
-  p.g.headX += 9 * rub; p.g.squash += -0.03 * flick;
-  p.once('flick', t, 3.0, () => { p.drops(p.C(0, -0.3, 1.2, _a), 5); p.effects.sparkles(p.C(0, 0.4, 1.4, _b), 4); if (p.sound) p.sound.point(); });
+  const W = WASH;
+  if (p.character.reducedMotion) {                          // the hands stay down, so nothing is poured over them: just the soap
+    p.place(p.prop('soap', 'soap'), p.C(0, 0.05, 1.7, _b), UP, win(t, 0.15, 0.6, W.end - 0.7, W.end - 0.2), 0.6, 0.9);
+    return;
+  }
+  const wait = win(t, 0, W.lather - 0.26, W.lather - 0.25, W.lather + 0.05);
+  const palm = win(t, W.lather - 0.25, W.lather + 0.05, W.backs - 0.15, W.backs + 0.15);
+  const back = win(t, W.backs - 0.15, W.backs + 0.15, W.pour, W.hit);
+  const rinse = win(t, W.pour, W.hit, W.towel, W.wipe - 0.05);
+  const dry = win(t, W.towel, W.wipe - 0.05, W.clean - 0.45, W.clean - 0.05);
+  const look = win(t, W.clean - 0.45, W.clean - 0.05, W.end - 0.6, W.end);
+  const h = blended(p);
+  cup(p, h.reach, t, wait, 1.6);
+  palms(p, h.reach, t, palm, 0.35 * (1 - smoothstep(W.backs - 0.45, W.backs - 0.2, t)));
+  backs(p, h.reach, p.off, t, back);
+  cup(p, h.reach, t, rinse, 5);
+  rubDry(p, h.reach, p.off, t, dry);
+  admire(p, h.reach, t, look);
+  h.apply();
+  soapBar(p, t, { show: (t - W.soap) / 0.3, held: smoothstep(W.lather - 0.5, W.lather + 0.12, t), gone: smoothstep(W.backs - 0.45, W.backs + 0.4, t) });
+  const left = 1 - smoothstep(W.hit, W.dry - 0.1, t);
+  suds(p, 0.95 * smoothstep(W.lather, W.pour - 0.3, t) * left, Math.max(palm, back));
+  pour(p, { blob: win(t, W.pour - 0.4, W.pour, W.dry, W.dry + 0.25), head: clamp((t - W.pour) / FALL, 0, 1.6), tail: clamp((t - W.dry) / FALL, 0, 1.6), white: left });
+  drip(p, 14 * win(t, W.dry, W.dry + 0.2, W.towel, W.wipe));
+  towel(p, t, { come: (t - W.dry - 0.22) / (W.wipe - W.dry - 0.1), gone: clamp((t - W.clean + 0.5) / 0.65, 0, 1) });
+  const g = p.g;
+  g.headX += 9 * Math.max(palm, back, rinse, dry); g.headY += 8 * -p.sm * wait;
+  g.eyes = Math.max(g.eyes, win(t, W.clean, W.clean + 0.12, W.end - 0.5, W.end - 0.3)); g.blush = Math.max(g.blush, look); g.mouth = Math.max(g.mouth, bump(t, W.clean, 0.6) * 0.5);
+  p.once('clean', t, W.clean, () => gleam(p, 3));
 }
 
 function windDown(p, t) {
@@ -290,7 +314,7 @@ const SCRIPTS = {
   vitamins: { d: 4.8, run: (p, t) => pill(p, t, 'tablet') },
   brush: { d: 3.9, run: brush },
   washface: { d: 4.0, run: washFace },
-  lotion: { d: 3.8, run: lotion },
+  lotion: { d: 5.2, run: lotion, hands: true },   // makes no sense without hands: skipped, not faked
   sunscreen: { d: 4.1, run: sunscreen },
   eyedrops: { d: 3.4, run: eyeDrops },
   breakfast: { d: 3.7, run: (p, t) => eat(p, t, 'breakfast') },
@@ -301,13 +325,15 @@ const SCRIPTS = {
   posture: { d: 3.1, run: posture },
   walk: { d: 3.3, run: march },
   breathe: { d: 3.7, run: breathe },
-  hands: { d: 3.5, run: washHands },
+  hands: { d: WASH.end, run: washHands, hands: true },
   sleep: { d: 3.9, run: windDown },
   eyes: { d: 3.5, run: lookFar },
   rest: { d: 3.6, run: relax }
 };
 
 export const ACTIVITY_SECONDS = Object.fromEntries(Object.entries(SCRIPTS).map(([k, v]) => [k, v.d]));
+
+const ALSO = { bowl: ['spoon'], bottle: ['cream'], soap: ['stream', 'droplets', 'bubbles', 'foam', 'papertowel'], capsule: ['glass'], tablet: ['glass'] };       // what a script uses next to the activity's own prop
 
 export class ActivityPlayer {
   /** @param {{ stage: object, effects: object, sound?: object, character?: object }} deps */
@@ -328,16 +354,38 @@ export class ActivityPlayer {
 
   // ---- public ----------------------------------------------------------------------------------
 
-  /** Acts the activity out. Resolves true when it ran to the end, false when it was stopped or unknown. */
-  perform(activity, { speed = 1 } = {}) {
+  /** False when this character cannot act the activity out in any way that makes sense. */
+  can(activity) {
+    const script = activity && SCRIPTS[activity.id];
+    return !!script && (!script.hands || this.character?.activityTier === 'hands');
+  }
+
+  /**
+   * Acts the activity out. Resolves true when it ran to the end, false when it was stopped or unknown.
+   * `loud` (0..1) scales its sounds, so a demo that repeats can fall silent. `marks` are [seconds, fn] pairs
+   * called on the clock of the animation.
+   */
+  perform(activity, { speed = 1, loud = 1, marks = [] } = {}) {
     this.stopPerform();
     const script = activity && SCRIPTS[activity.id];
-    if (!script || !this.character) return Promise.resolve(false);
+    if (!this.character || !this.can(activity)) return Promise.resolve(false);
     return new Promise((resolve) => {
-      this.current = { script, t: 0, speed, props: new Map(), fired: new Set(), resolve };
+      this.current = { script, t: 0, speed, loud, marks: [...marks], beats: themeFor(activity.id).doing, beat: 0, props: new Map(), fired: new Set(), resolve };
       this.state = {};
     });
   }
+
+  /** Shows the props of a visit for the hidden first frame (see Effects.warm), then keeps them, unseen, until the next. */
+  warm(activity, on) {
+    if (on) {
+      this.unwarm();
+      const { prop, variant, consequence } = activity || {};
+      const names = new Set([prop, consequence, ...(ALSO[prop] || [])]);
+      for (const name of names) if (PROP_NAMES.includes(name)) this.warmProps.push(this.spawn(name, name === prop ? { variant } : undefined));
+    }
+    for (const obj of this.warmProps) obj.visible = on;
+  }
+  unwarm() { for (const obj of this.warmProps || []) this.drop(obj); this.warmProps = []; }
 
   /**
    * The consequence cartoon beside the character. `level` 1..6 makes it more dramatic.
@@ -387,8 +435,10 @@ export class ActivityPlayer {
       this.reachL.w = 0; this.reachR.w = 0;
       for (const pr of cur.props.values()) pr.used = false;
       cur.script.run(this, cur.t);
+      this.playBeats(cur);
+      while (cur.marks.length && cur.t >= cur.marks[0][0]) cur.marks.shift()[1]();
       for (const pr of cur.props.values()) if (!pr.used) pr.obj.visible = false; else if (pr.obj.userData.update) pr.obj.userData.update(dt, cur.t);
-      if (ch.reducedMotion) { for (const k of ['headX', 'headY', 'headZ', 'pitch', 'lean', 'yaw', 'y', 'squash', 'march', 'armsUp']) g[k] = (g[k] || 0) * 0.3; }
+      if (ch.reducedMotion && !cur.script.steady) { for (const k of ['headX', 'headY', 'headZ', 'pitch', 'lean', 'yaw', 'y', 'squash', 'march', 'armsUp']) g[k] = (g[k] || 0) * 0.3; }
       ch.gesture = g;
       ch.reach.l = A.hands && this.reachL.w > 0.002 ? this.reachL : null;
       ch.reach.r = A.hands && this.reachR.w > 0.002 ? this.reachR : null;
@@ -398,8 +448,22 @@ export class ActivityPlayer {
     if (a) { a.t += dt; this.updateAside(a, A, dt); }
   }
 
+  /**
+   * Sounds that fall due with the animation, sent ahead by the delay of the speakers. With reduced motion there
+   * is little to follow, so only the first one plays.
+   */
+  playBeats(cur) {
+    const ahead = this.character.horizon || 0;
+    while (cur.beat < cur.beats.length && cur.beats[cur.beat][0] - cur.t <= ahead) {
+      const [at, voices] = cur.beats[cur.beat];
+      if (this.sound && (cur.beat === 0 || !this.character.reducedMotion)) this.sound.play(voices, { k: cur.loud, at: this.sound.sync(at - cur.t) });
+      cur.beat += 1;
+    }
+  }
+  sounds(e) { if (this.sound && this.current.loud > 0) this.sound.body(e); }
+
   stop() { this.stopPerform(false); this.stopAside(); }
-  dispose() { this.stop(); }
+  dispose() { this.stop(); this.unwarm(); }
 
   // ---- helpers the scripts use -------------------------------------------------------------------
 
@@ -466,7 +530,7 @@ export class ActivityPlayer {
 
   once(key, t, at, fn) {
     const cur = this.current;
-    if (t >= at && !cur.fired.has(key)) { cur.fired.add(key); if (!this.character.reducedMotion || key.endsWith('pop')) fn(); }
+    if (t >= at && !cur.fired.has(key)) { cur.fired.add(key); if (!this.character.reducedMotion) fn(); }
   }
 
   puff(origin, n = 2, size = 0.05) {

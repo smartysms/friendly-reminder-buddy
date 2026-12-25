@@ -3,6 +3,7 @@ import { h, icon, clear, Switch, Segmented, Stepper, TimeField, Button, debounce
 import { ICONS, parseTime, checkTiming, tooFrequent, intervalMessage } from '../../../shared/defaults.js';
 import { scheduleText, lastConfirmedText } from '../../../shared/copy.js';
 import { ACTIVITIES, getActivity, activityFor } from '../../../shared/activities.js';
+import { breakRange } from '../../../shared/guides.js';
 import { Select } from '../studio/controls.js';
 
 const ICON_LABEL = {
@@ -10,7 +11,7 @@ const ICON_LABEL = {
   pill: 'Medicine', breath: 'Breathing', sun: 'Daylight', heart: 'Heart', bell: 'Bell', leaf: 'Fresh air'
 };
 const QUICK_INTERVALS = [20, 30, 45, 60, 90, 120];
-const BREAKS = [0, 20, 30, 60, 120, 300];
+const BREAKS = [0, 20, 30, 60, 120, 180, 300];
 const BREAK_MAX = 600;
 const ANGER = ['disappointed', 'sulking', 'annoyed', 'angry', 'furious', 'maximum'];
 
@@ -98,6 +99,8 @@ export function createReminders(ctx) {
       const out = await api.saveReminders(clone(list));
       if (seq !== saveSeq) return;
       if (!Array.isArray(out)) { ctx.saveState('failed'); if (out && out.error) ctx.toast(out.error, 'warn'); return; }
+      const rhythm = (l) => { const r = l.find((x) => x.id === 'water'); return r ? `${r.type} ${r.intervalMin}` : ''; };
+      if (state.settings.water && rhythm(state.settings.reminders) !== rhythm(out)) state.settings.water.spread = false;      // as the engine does
       state.settings.reminders = out;
       if (edit === editSeq && out.length === list.length) {
         // adopt the cleaned values (ids, trimmed text) without touching fields the user is typing in
@@ -259,7 +262,7 @@ export function createReminders(ctx) {
     ICONS.forEach((name, idx) => {
       const b = h('button', { class: 'iconpick-item', type: 'button', role: 'radio', title: ICON_LABEL[name] || name,
         'aria-label': ICON_LABEL[name] || name, dataset: { icon: name }, html: icon(name, 19, 1.8) });
-      b.addEventListener('click', () => { r.icon = name; paintIcons(); paintHead(r); touch(true); });
+      b.addEventListener('click', () => { r.icon = name; paintIcons(); buildBreak(); paintHead(r); touch(true); });
       b.addEventListener('keydown', (e) => {
         let j = -1;
         if (e.key === 'ArrowRight') j = (idx + 1) % ICONS.length;
@@ -337,36 +340,44 @@ export function createReminders(ctx) {
     }
     paintSchedule();
 
-    // timed break: quick picks plus a custom length
-    let customBreak = !BREAKS.includes(r.breakSec || 0);
-    const breakChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Timed break length' });
-    const breakStep = Stepper({ value: customBreak ? r.breakSec : 45, min: 5, max: BREAK_MAX, step: 5, unit: 'sec', label: 'Break length in seconds', width: 44,
-      onChange: (v) => { if (customBreak) { r.breakSec = v; touch(); } } });
-    const breakCustom = h('div', { class: 'break-custom', hidden: true }, breakStep, h('span', { class: 'sched-word', text: 'Any length up to 10 minutes.' }));
-    const paintBreak = () => {
-      for (const c of breakChips.children) {
-        const on = c.dataset.v === 'custom' ? customBreak : (!customBreak && Number(c.dataset.v) === (r.breakSec || 0));
-        c.setAttribute('aria-pressed', String(on));
+    // timed break: quick picks plus a custom length; a routine brings its own length and never runs shorter than it can
+    const breakLine = h('div', { class: 'break-line' });
+    const buildBreak = () => {
+      const range = breakRange(r); const least = (range && range.min) || 5;
+      if (r.breakSec > 0 && r.breakSec < least) r.breakSec = least;
+      const picks = [...new Set([...BREAKS, ...(range ? [range.seconds] : [])])].filter((s) => !s || s >= least).sort((a, b) => a - b);
+      let customBreak = !picks.includes(r.breakSec || 0);
+      const breakChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Timed break length' });
+      const breakStep = Stepper({ value: customBreak ? r.breakSec : Math.max(45, least), min: least, max: BREAK_MAX, step: 5, unit: 'sec', label: 'Break length in seconds', width: 44,
+        onChange: (v) => { if (customBreak) { r.breakSec = v; touch(); } } });
+      const breakCustom = h('div', { class: 'break-custom', hidden: true }, breakStep, h('span', { class: 'sched-word', text: least > 5 ? `From ${breakLabel(least)}, the shortest that does the job, up to 10 minutes.` : 'Any length up to 10 minutes.' }));
+      const paintBreak = () => {
+        for (const c of breakChips.children) {
+          const on = c.dataset.v === 'custom' ? customBreak : (!customBreak && Number(c.dataset.v) === (r.breakSec || 0));
+          c.setAttribute('aria-pressed', String(on));
+        }
+        breakCustom.hidden = !customBreak;
+      };
+      for (const sec of picks) {
+        const c = h('button', { class: 'chipbtn', type: 'button', dataset: { v: String(sec) }, text: breakLabel(sec) });
+        c.addEventListener('click', () => { customBreak = false; r.breakSec = sec; paintBreak(); touch(true); });
+        breakChips.appendChild(c);
       }
-      breakCustom.hidden = !customBreak;
+      const customChip = h('button', { class: 'chipbtn', type: 'button', dataset: { v: 'custom' }, text: 'Custom' });
+      customChip.addEventListener('click', () => {
+        if (customBreak) return;
+        customBreak = true;
+        const typed = Number(breakStep.input.value);
+        r.breakSec = typed >= least && typed <= BREAK_MAX ? typed : Math.max(45, least);
+        breakStep.set(r.breakSec);
+        paintBreak(); touch(true);
+        breakStep.input.focus(); breakStep.input.select();
+      });
+      breakChips.appendChild(customChip);
+      paintBreak();
+      breakLine.replaceChildren(breakChips, breakCustom);
     };
-    for (const sec of BREAKS) {
-      const c = h('button', { class: 'chipbtn', type: 'button', dataset: { v: String(sec) }, text: breakLabel(sec) });
-      c.addEventListener('click', () => { customBreak = false; r.breakSec = sec; paintBreak(); touch(true); });
-      breakChips.appendChild(c);
-    }
-    const customChip = h('button', { class: 'chipbtn', type: 'button', dataset: { v: 'custom' }, text: 'Custom' });
-    customChip.addEventListener('click', () => {
-      if (customBreak) return;
-      customBreak = true;
-      const typed = Number(breakStep.input.value);
-      r.breakSec = typed >= 5 && typed <= BREAK_MAX ? typed : 45;
-      breakStep.set(r.breakSec);
-      paintBreak(); touch(true);
-      breakStep.input.focus(); breakStep.input.select();
-    });
-    breakChips.appendChild(customChip);
-    paintBreak();
+    buildBreak();
 
     // which animation acts the reminder out
     const animDoing = h('span', { class: 'anim-doing' });
@@ -381,7 +392,7 @@ export function createReminders(ctx) {
     ], onChange: (v) => {
       if (v) r.activity = v; else delete r.activity;
       applyGate(r);
-      paintAnim(); paintSchedule(); paintHead(r); touch(true);
+      paintAnim(); buildBreak(); paintSchedule(); paintHead(r); touch(true);
     } });
 
     // medicine, vitamins and eye drops: when it was last confirmed, and an honest note about what this app can promise
@@ -425,8 +436,8 @@ export function createReminders(ctx) {
         h('div', { class: 'fld fld-wide' }, h('div', { class: 'fld-labelrow' }, h('span', { class: 'fld-label', text: 'When' }), typeSeg, typeFixed), refs.schedPanel),
         h('div', { class: 'fld fld-wide' },
           h('div', { class: 'fld-labelrow' }, h('span', { class: 'fld-label', text: 'Timed break after Yes' }),
-            h('span', { class: 'fld-count', text: 'Your buddy counts the pause down with you' })),
-          h('div', { class: 'break-line' }, breakChips, breakCustom))),
+            h('span', { class: 'fld-count', text: 'Your buddy does it with you, step by step where it can' })),
+          breakLine)),
       footer);
     paintErrors(r, check(r));
   }
@@ -491,6 +502,7 @@ export function createReminders(ctx) {
       if (Array.isArray(out)) {
         list = clone(out);
         state.settings.reminders = out;
+        if (state.settings.water) state.settings.water.spread = true;
         openId = null;
         renderAll();
         ctx.saveState('saved');
@@ -505,7 +517,12 @@ export function createReminders(ctx) {
 
   return {
     el,
-    onSettings() { paintClose(); },
+    onSettings(next) {
+      // the water goal sets the rhythm of the water reminder
+      const mine = list.find((r) => r.id === 'water'); const now = (next && next.reminders || []).find((r) => r.id === 'water');
+      if (mine && now && mine.intervalMin !== now.intervalMin) { mine.intervalMin = now.intervalMin; renderAll(); }
+      paintClose();
+    },
     tick() { for (const r of list) { const row = rows.get(r.id); if (row) { const nt = nextText(r); row.refs.next.textContent = nt; row.refs.dot.hidden = !nt; } } },
     onStatus() { for (const r of list) paintHead(r); },
     onHide() { save.flush(); }
